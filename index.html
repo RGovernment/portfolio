@@ -271,7 +271,7 @@
   .sheet p + p { margin-top: 10px; }
   .sheet b { font-weight: 700; }
   /* 링크 로고: GitHub Invertocat, YouTube 아이콘 (각 회사가 배포한 공식 이미지) */
-  .logo { display: inline-block; flex: none; background: center / contain no-repeat; vertical-align: -0.15em; }
+  .logo { display: inline-block; flex: none; background: center / contain no-repeat; vertical-align: -0.15em; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .logo-gh { width: 1.05em; height: 1.05em; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGMAAABgCAYAAAAJr8w7AAAMIUlEQVR42u2da6xcVRXHf3PmtvfS3sqrhVqgiFba2wparOADilSpNETwAQZoYqhgqmKkNuAjUfiAETGhBJ8xQQJqohEfUZuU1hAtPqBaMYpKKQ8JbWmxLZTSB+3cmfHDXquz7s6ZmXNm9pmZM5ednEwfM+fsvf7rvfZep0D3RwEoAhW57JgKjABvBOYBs4AT5d+PASYDg3KPKnBArheBXcA2YLNc/5HPvd4zivJZkXt0lRDdGkqEskf8c4CFwALgTcC0QPMsAc8DjwIPA38A/grs8+ZUjWGKvhwqBZa4rwWuAX4j3FyNuUbNVTZSFPdd/b+y95u4724Bfgh8CJhi5hQZZunL4S/u3cA9MQCUhYtHGxC8lUtBGpX7+wA9A9wBzI9hnr4EYRC4CvhzHc4PSfykAPmSUwbuB5Z4khL1g0rSsRT4ZwwhOg1AvUvVmv23BzxQil22s21LwyLgT54UlHsEgGoDG2WZZLWnvop5k4YTgLtyBkIcKDrnEvB1YDgPUmJ16oeBZz11VM3xZef/L5F2Zb6oV9XSJOC7dRaR96si0qF/vsWsu2fU1oB8jgAbjTEs9xEQvqFXe7IWmNErgCgQ7wN2Gt1aHQeXrvNp4O0ePbpmqK8x6mh0nADhq+F9wKXdAkSB+KzRoeVxBkScXfxYpwHRB91Uxycfj5e1kdd2ChB9wGeM3hzvQFRjtEPmEqI3XvaqRCQC5OKsAFEbcYHJeL4KRGOV9bLUZIK6vRphnibFmVaNdSXH3F5p0ag/I2mhIJG6urCDUh1rxX2txGRqSz2q5hrNL+1cNQ5ZV6eo1rKd+EaAgO5Qwgxpr6TP9XolQGB4cxL7UWhiJ8rAYgn7R1OiW5Xv7gQuAV6QjOdM0aULgbNF6pBnRQnurwu1f49bTyHBGpXjVacfBDYA6yW1sx23geFYSaNPM+tKSoOKfP8C4EFD11TqKQJeI+F+K3ZCueKeBs+ZLQm3bR6X+hxbaiO6L3ul1kqMun0c+CJu90m9cW+L2kHXs0kSqVFadaWc8s021JMu9mq530Rqhf4Bb0InCCj7EjzvJQHvCeARKVz9UT43Ao/hNhq80ICB9P47gRtMjUIZcUDmaee9vI2Ujz7vlrTelVr9t7ZpaPU3b4upd9hnWT36Ftz2mapJwv1MdO4HZE4nA0c18E4KovpOxG31WQysAL4vZd+Dcu/7xUO09jFqwJgLYyQ3bfxxSLLbiTc66IR+1wYnVEwCbWYDMHxuRLh0uWRCBxOq1EIK0T9dil9FA0IhAT1GvHpGq5pidQJ6jOGCJW1mYXWyO4CjExhSGkyw6KmNqAnxLTiR9/skz6v3nZNFRbYTM6lUnZ9EXan4bGgTjLIJeiakAMPX2aFrzBagNPMBt9txZ5tgKD3XNwsEi6ZQ1Kpu9MH4r7lv7ra4xICxK0A2QWmz0JeOKMZfvzHGf291TASGyPcomPr+YID7KV0/X4/OCsp84z21g77+9kVgegr93ItD5z3PqJl2aaObG+bZZ0Qe+teaCDGEWpkiMUQ/SMZJ1I4uFNq8X1ns4jIfDP3PKeLLh+BivWfRRLV5txlnyGcloLR9RNTfKFCwW98X47adlAOpFNWF7885GEr8C1PmpZqBUQFOwe3GByhGhmgfjEnCheCodQEdgm6OHwVmKLU7l/n0mQxsDeDS+v7099LmYnp06PzvJtyWJAVjq9D/yDifcNU4zYxuF98892cbzBqm0l61sx4g51pDcp58lgNMXPXqHRIkReT/jFxF1rEL+Aq1A53tjrJJQh4ZqwOJX8Wkpo9LmcDLg1dVkFzb9kAqXen9a5WMYeDMQC6tIv1LXD0h6gPDbSU+kmThjwO5udZtngy1ukWoWnIVeC99eDjRJBjfSdgtrSXgrAiYI9FgJZBe3UrtAGW/nadWNbwRV/iKAtFtAJijYISIA/T3G3FdCop9pKLsGovAYVyZIYSqUhqNRLhWEKEmqmDkOeJOquf/Efi+syJJgIUgnv7+sT6JuJsx3ebAdDslwu0FCnnT5xgfY1sgD1TpNi2SeCCU21el1rWm3yVjP7V0eoi1Hh3hUrihdHyFcdKRhnAtkZTuwxaMkDmc8TBCZxeGokA3VFEtUMtA9rs3NWxUc4i1FqPAYovxzvp9nBQozhijVg4HNmyzx4lkhAqWdRyKJFoOedOzxok3NT/w/Q5EwJ6AUgbuzMUQ4XaY9JpUlGV95wSKM3TsjXCp7hCcrEmzU3GZ4J7sOBNgjQVhuJnUkqMhJGN3hNucHEqtaBB0ZZ+rqaUBgz29x/MRLhUcamj94grc5rV2N3z1moqqyLouD6yiAJ6McM13Q054FDge+LRJk/SLiqoC1+PO+I0GZrTHwR38a3dvbdxe0t24nrX9YDvUVpyKy72VM6DXexCC7SbswXkttGuteELOwdBTVaE2bvgbOJRxKVA7HBOyTZFO+KPegvI2lJGuCwyEpfcGq/LaOdXa7FDhy9QOWQ7kFIhFkqkI3UBA6f1t+9DLMkDdIr8NeEPOAFEgFlA7sRS6wZnS+wr74Bm4YkkWDVf0gU8BbzaA9KrLa3fmLzL2NDQQSucDuMObY3zldWTXg1bvuQu4KCYu6ZU4wkrtx6n1OylnSJMHLQ46gU+1aDcqCV09u6Cbcef9FJCoyyBYppiOa7FRzRAIS+cbrPq255zTqKo4Y9ZMsmw88xfczkOfKFEHAbCSMFGkYQvZd/uxKur1fjSvnPELxnY2TtJDageuScl2kjf7soD9BHhHHZVhD+GHIr6vGodxZxkfoXOdqhXoNXFpFZ3gxQlEU4l8H/Au3LuPBuXzPNybWpKIuK/a1gtnzuyAZAzi9sveJo5Fp3tfKdiXx6jJI8X1CbhNaPU29epN1jZZ7BJP3JP2ha1KXPJbXKvWxeISH9sm8WcLo3wC+AHwJPXfBtCp9t1PSV0kdmOD6s9GrXx0wg8JkQY8l9B2yZlluK6ckFvinnkQ9zaaVrKk+v2rqd9ovtPNkXWNKxvFXYrQUcI5zba878O92euruCZhGIT1AXPET0+TWFMiaTu65W2mq/V3V0oU/Qrd606tdNiCO+rdcLtPEumIM85/w+1MjGIAuSSly2w9shsDxSM6ly9k7K4GkYo46djURDr0/5SD747hYH3Y7fKdwymA+HLA9IkN6B7qkMdUTyqeFalI5CUWPY4eTUjAsqQ7rHegf54gRlkBKVP/RSFV4EsZpE10Thd2STqUjkvTSrt+8VcJAVFC3hXzIJWUY8SvbhS576fW2D2LVIly48Mdlg59zu9bsX866dPE1WxmgDWyfkkieb+6Z7l7Be5sg/39HtyhzDMyzlnFNdbvVOPig8DcVp2RomfMSwmlY1UdglpAhnCbwC4S/39Gh5KHSoS5HZQKpcvn2l2f/vDnCQBR6dgrUXS92nexAaGyzksVTK1icwdshwL+AOnb8dX1ro5LGMDpw3/axBOyvQI7nbXVZ63J2G6oav8frntOkI0ZyslnS5axmf2wzYVtxaxXht+UpZShnajiej4GVb8DJopt9kYZ9ZL247YBKSC9UtnzY59Shnbi+oCxUuwiVia0H9oqe7F3j0KCVHehA2DcmhEYer/bswLCX8htCSREbcshSUMM1akvDHTYbugavpYBGJphuNeopswYy0bXqxLUAOy//xv4JKb4HjMm4XbWTY1xh3sdjJIplkWtFMXSipB938RKCQhvMkSPYsDT38wFviNS9Siuy/8OAXMSrlPDPAk0z8RtXgi10zvLoVpgQGoly8ycOzJ3KyHXJSxXlhO6kSVqR7SiHpcM+36+VV72omueyaW4QzdJFmffa+RfCthIDsCwjLWi20D4i5tH7a3HrZQx7RtfehkMm2F+DldiztxYtxJITQK+5amcSh+BYaVhLfC6DuTT2kozgOuR+zTptr70MhjW3u03Sb+eBCLOsB8P3MnYt7GMJgCj1ENg+E7HGpPmz80hIMstC3DdKX0DXmkgGbM7AMatQuxSAhA2UavQ9bQ0JJEScOXOtdTfr6RE2SK2J6s2rArGVSZqrhBfeXwCV4gazps0NLIldgHnSrpgTx1VtTRj7lOQJzP2zWf22iDx05Q8S0Mz1WVBOR23G/3vuL1VG3GvMIDOFZmm47aj7sDt2rgP91aDQorkZrDxf8FskX5NLeyoAAAAAElFTkSuQmCC"); }
   .logo-yt { width: 1.43em; height: 1em; background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGcAAABICAYAAADru+saAAAJjklEQVR42u2db2xfZRXHP+e5t3/WdV27zQ4JmQJjccgfsUMJvKgEfGEwvsD0BSCJQaeJxIgxIfiHzWmECGr4PwIocyngUkycGoJkEScomNmWIRswloEgbNRtbdd27dp7n+OL8/zWX392XTtgvb9f70lubnrvbXvv+T7nfM9znj9HmIYobRH0iLA1OfYzrTH01UPcACwEbQRpGD9TOOaD1tuZeUAdSC1oLUgNUA1aDVTZITEQATHgwllAXbh3PBkDNBxjoAqSAAloCjIanhm1Q0dBhoER4DDoMMgQMAg6BHIIKBx9dpY+oB/GBmDFgNCRTq2nZp3qmYLI1KDgwkN+/A8fPgNYAboc9HTgNOAU0MUGiswHnQcunvgvZPL/MK1rU10/EZEZXJ/qvQuYa2JAypCBpAdA9gFvgb4B8hr4XbD89QIopbqdEThKWzT+h1ouAfkS6GXAmRC58V8tfdEJigwXdQrNirwHzZ2oTLMFHPe9Zfy9ihthaYNUIE2B3eC2QNoudD1fqudpfXDhF5SWc0FuAfm8PaoY0JoWfYiUvOz7rchykaKWqaWtVEAiMxYHpACbIfme8MLOYwEkxwbmk6shugOkDlIP6kFcSdPIZWbgadBjBJGAHwT/TaFrg9Ial3K6lJKVsDVRWn4A8Y8hCf50WsSby8ywCnqNgPQ7QucvSgGSyS2m6gEYSwzh3Eo+QAkeKY4hvUbofLTYxUlR5KCw6uNAJ2gUnGMOzEkBSLBob+xc2P7vQODe2f21iPnDO8FVBx7LgTk54sB7cPUQ32Y4tAmAFEVmnwH3tIV8EuU6mw0LAkjOE7bvUHCu6OZqEH2fe3u5TD9A8BA7iK61n1td4JyWOtA94JaGGD13abNiOc5B2g1dLcHfAfCxHJhZF6MbZCVcdGpIHgL48y3e1jTX0WyC4z1EtTB6TpHlyDm5brIUVssEcFbk4XOmgoOVAE4NkGXB3+XgZIN3zgiWc24j6NLccjKBTQBHT1VaYwc1zSCNme7eTOiOzQXLYQn0LnLgm8PwcHYtxx+2RlX5IBXcWgPUfMiBLA2Y+AwSow26rrpA0THwQxBFc4AapQp8cxE4mj2/Jg78EfjVWuGp+5XzVyppL+iYZdkrO5xudqDN2Y4qgaFh+OxFwj8egzt+6FnapCQH7X5UaTlaDQG0Njtgcebf1zkbKY8j4VtXO7o74PrrPLFX0kMGUOXx0RIHuqgsXjVyZkVJCh9eItxzk+O5dvjcpQaQH4a4kvhIFzlsAmDZxDLEkVl+msKqs4Un7hMev9tz9nJzdZpUiKuTpgAO5ZUdEDEAvLfji5c7tv0Gbv2u0lRvQUPhmfK0GoCFzmZolqk4F/gohboa4abrhO4O+MpVHh1V0oEy5KOCkegCB9SVfeomCq4uSeEjpwgPrXM8+2u49GIl7Qc/YqF3WfGRzHc2r7kSXLRM5KNLPiH8+SFo/7ln+TIlOWDDVeXj6uY5oKayOtdFfKQqXHOFo3MTrPm2sqBGSfuyngoq5NdqHUh1RfaznTMQ0hQa5gvrviF0boKrr1R0pAxSQVoT1rtU8HBBMR+dtUx45FZhyy+Vi1vMinQ0q3xU7bBFSpUtBT7yapmGyz4l/G0jPHCrsmxp4COfNT6K59aUWyeWaUgDH62+UujqgBuv91QzzkfZaFGusIxvbklUxEeLFwo/vcGx64/Q9gUPRwzE2Q8IYsdcFdWJWat9+6HvkIDLTDYrxhbhVM8pYNLQ34kj2PO2sm49bPydQApSP9tDWxrmEiQxc2lutPfmNaIIhkaUO9qV2x8W+vcL0hAWXmRlQFjTGFvmXVPRoKiGyZQhGut4ynPzvcKrOx0sgKjRrClbg8FJbGO+joqcJ11YxBxHBsy2HcrN98CfnnZQBfFiu59mchbyWIxtjlCBvOItKosj2Ltf+cmDyv0dQjosRAtDxzTJcudsJAY5Unm8EsLlsVRZvwlueRDefdtBA0QNWbWUkoDAH4mB4YrhFZtnYB/4xLNw893Q1S1QB3GTpXDScllIIYdj0MNlzznFofHOPcqae5XfPmm7jERNZk1J2a1uGYxBBsuaV1wIjXsHlNseVu5sF4b7HW7hOHBl5wIAGIix3Y8Yny9VDrwSdjCJnLmwDZuVdeuFN/ZMDI3LVgTQQzHQXzagFFL/cdi74pkuz/fvEp55zkEtxIuyHBrPVHpj0INlFRqLwOvvKD9aDxs2CyRC1Ggp/0yHxjOWAzGwvywsJnIwOKLc1Q63b4C+HkEWgqutFEsp6T2zPwbpyXR6TYDaauUPf4UbfwavvCzGK03BhVVaarAwoCQ9Mci7Ey9mqQF5iGrg2jXwrx02zpHtlMv7IWHMQnpi0HfHL2bQbFJvwEittZ/K4pXJ/JnYxAbf4yDtsVl3ctTZZa8tzRvPLFe8CNa9cf91EPWA9Ga7XzMXQClYjmBB2hm9DjoPmWvLsOXMGTmaCPiP0JE6Y1l5M7NLD+cYOgGcPcVBwK7ccjKF0cvF4LyUKyQrYbQH/EtF4MiLttdxvkPh7Lo05yAdhmhHETjxK6B7Q0fU53qarR63ALJT6NyrIM72+Hx+GHSL7VOkOTizZzmAPmk/tkZFWQF/P2i+2/rsRWnO0h/RRru01TvbGXetE174O6RPhOVhSa6vk4pNalOj9VFh2y7zZviSTb8vOBOi7UBtiKpdrriTwTVOQPvAnwPdeyne9NtquLQ5oXs36FfDmjzNg4OTEgSogeO/LHS/YziY3o9ahrm31ljofAySG8KaPJe7uA8MmMSMIIog+ZrQ/fvSUi1TlGhpuQrkPnCNNqKlaV6i5b2S/tESLaH6hz8I+nWh8/HJSrT8H6cYMG2RWVB6IfgOw6IqDu4u9IU0KTrS4AKViSWo5pjirXtv+ijWD2F5g3OmR/HgHwMuNGDaosnq4U2zLNgFq8BdA1wOrLBiFK7ovWDqsmAww9JgHMc65QQVOIN703rfaZYF89iYGa+CbAEeEf7ZXarnGX3kZEXflE9/FNLloGcBp4OeBnIKtjVYI1CoZFhtH3G8SmE6Qz1ygoZ5Ilgf7501gKhHsIJ6A1gFxAPAPtC3QF6H6DVIdwudb06l2xNqgcpaB39xU5WitOfOmw81C4AGSBpsdp9fYOUoXb1dpx50vp2lLpSgnBfC99oAalEpSqpAYyCsR9e4KAdYNQ0Ux8J3JlgCMbgdxkJJylCGUkdDWcojwIiVoGQ4KH0QGAIdtFKUOmjlJ/2AnaMBcP0wPCi8ODT1C7XGsNXLNCLh/wH5bfbEGslE+AAAAABJRU5ErkJggg=="); }
   @media (prefers-color-scheme: dark) { .logo-gh { filter: invert(1); } }
@@ -308,6 +308,26 @@
     .lead { flex: 1 1 0; min-height: 0; }
     .lead .shot { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
     .t-role { font-size: clamp(13px, 1.7vh, 15px); }
+  }
+
+  /* ---------- PDF로 뽑을 때만 보이는 사이트 안내 ---------- */
+  .print-url { display: none; }
+  @media print {
+    .screen { padding-bottom: 30px; }
+    .print-url {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      margin: 0;
+      padding: 0 20px 6px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .print-url a { color: var(--ink); font-weight: 500; }
   }
 </style>
 </head>
@@ -355,8 +375,8 @@
       <dd>
         <ul>
           <li><b>규칙을 먼저 정합니다.</b> <span>용어와 ID 대역을 표로 정의한 뒤 구현합니다.</span></li>
-          <li><b>데이터는 코드 밖에 둡니다.</b> <span>카드, 스킬, 몬스터 데이터를 JSON으로 분리합니다.</span></li>
-          <li><b>기한 안에 끝냅니다.</b> <span>타이틀, 로딩, 세이브, 빌드까지 마무리합니다.</span></li>
+          <li><b>데이터는 코드 밖에 둡니다.</b> <span>카드, 스킬, 몬스터 수치를 JSON으로 분리합니다.</span></li>
+          <li><b>기한 안에 끝냅니다.</b> <span>혼자 14일 만에 타이틀부터 세이브, 빌드까지 완성했습니다.</span></li>
         </ul>
       </dd>
       <dt>기술</dt>
@@ -462,6 +482,8 @@
     </div>
   </section>
 </main>
+
+<p class="print-url">프로젝트별 자세한 내용은 포트폴리오 사이트에서 볼 수 있습니다: <a href="https://rgovernment.github.io/portfolio/">https://rgovernment.github.io/portfolio/</a></p>
 
 <!-- 자세히 보기: 코인 히어로 -->
 <dialog id="d-coinhero" aria-labelledby="h-coinhero">
