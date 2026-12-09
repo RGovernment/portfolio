@@ -347,6 +347,26 @@
   .pair .media { margin: 0; }
   .media[hidden], .pair:not(:has(.media:not([hidden]))) { display: none; }
   @media (max-width: 560px) { .pair { grid-template-columns: minmax(0, 1fr); } }
+  /* ---------- 자세히 보기 창 v2 (항목마다 설명과 증거를 한 묶음으로) ---------- */
+  dialog:has(.v2) { width: min(860px, 94vw); }
+  .v2 .intro { margin-top: 18px; max-width: none; }
+  .v2 .chips { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: none; }
+  .v2 .chips li { display: flex; align-items: baseline; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; color: var(--muted); }
+  .v2 .chips b { font-size: 15px; color: var(--ink); }
+  .v2 h3 { margin: 30px 0 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 17px; font-weight: 700; color: var(--ink); }
+  .v2 .feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; margin-top: 18px; }
+  .v2 .feat.wide { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .v2 .feat h4 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+  .v2 .feat p { max-width: none; }
+  .v2 .feat .media { margin: 0; }
+  .v2 .feat .pair { margin-top: 0; }
+  .v2 .cause { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+  .v2 .cause dt { font-size: 13px; font-weight: 700; color: var(--brass); padding-top: 2px; }
+  .v2 .cause dd { margin: 0; }
+  .v2 .etc { max-width: none; color: var(--muted); }
+  @media (max-width: 680px) { .v2 .feat { grid-template-columns: minmax(0, 1fr); } }
+  .v2 .stack { display: grid; gap: 12px; }
+  .v2 .note { margin-top: 14px; padding: 12px 14px; max-width: none; border-left: 3px solid var(--brass); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--brass) 8%, transparent); }
 </style>
 </head>
 
@@ -421,14 +441,14 @@
             </div>
             <div class="links">
             <a class="ico" href="https://youtu.be/Irb2ha07Dd0" target="_blank" rel="noopener" title="트레일러" aria-label="NoMorePotion 트레일러, 새 창"><span class="logo logo-yt" aria-hidden="true"></span></a>
-            <a class="ico" href="https://github.com/Wanghyesung/NoMorePotion/tree/dev" target="_blank" rel="noopener" title="GitHub 코드" aria-label="NoMorePotion GitHub 코드, 새 창"><span class="logo logo-gh" aria-hidden="true"></span></a>
+            <a class="ico" href="https://github.com/RGovernment/NoMorePotion" target="_blank" rel="noopener" title="GitHub 코드" aria-label="NoMorePotion GitHub 코드, 새 창"><span class="logo logo-gh" aria-hidden="true"></span></a>
           </div>
           </div>
           <span class="t-role">몬스터 AI와 보스 6종, 몬스터 네트워크 동기화, 인벤토리를 맡았습니다. 몬스터 AI는 상태 7개의 FSM으로 구현했습니다.</span>
         </div>
         <span class="lead-facts">
           <span><b>37일</b>개발 기간</span>
-          <span><b>163개</b>커밋</span>
+          <span><b>167개</b>커밋</span>
           <span><b>10,000줄</b>C# 코드</span>
         </span>
       </div>
@@ -505,7 +525,7 @@
 
 <!-- 자세히 보기: 코인 히어로 -->
 <dialog id="d-coinhero" aria-labelledby="h-coinhero">
-  <div class="sheet">
+  <div class="sheet v2">
     <div class="sheet-head">
       <div>
         <h2 id="h-coinhero">코인 히어로</h2>
@@ -514,42 +534,95 @@
       <button class="close" type="button" data-close>닫기</button>
     </div>
 
-    <h3>어떤 게임인가</h3>
-    <p>카드로 적과 합을 겨뤄 이기고, 더 강한 카드로 성장해 보스를 쓰러뜨리는 게임입니다. 타이틀에서 맵, 전투, 상점, 휴식처, 보상을 거쳐 보스까지 한 판이 끝까지 이어집니다.</p>
-
-    <h3>만든 것</h3>
-    <ul>
-      <li>전투 턴을 상태 10개의 FSM으로 나누고, 플레이어와 적의 카드를 큐에 쌓아 합과 일방 공격을 판정했습니다.</li>
-      <li>카드, 적, 상태 효과 데이터를 JSON으로 분리하고, 기획서의 용어를 enum 이름으로 그대로 썼습니다.</li>
-      <li><code>ResourceManager</code>가 데이터와 이미지를 처음 한 번만 불러와 보관하도록 해서, 게임 시작 이후 리소스 로드로 생기는 GC 할당을 0B로 줄였습니다.</li>
-      <li>갈림길이 있는 맵 생성, 상점, 휴식처, 보상 화면, 세이브와 로드, 옵션, 사운드, 튜토리얼까지 만들었습니다.</li>
+    <p class="intro">카드로 적과 합을 겨뤄 이기고, 더 강한 카드로 성장해 보스를 쓰러뜨리는 게임입니다. 기획서부터 빌드까지 <b>혼자</b> 만들었고, 타이틀에서 맵, 전투, 상점, 휴식처, 보상을 거쳐 보스까지 한 판이 끝까지 이어집니다.</p>
+    <ul class="chips">
+      <li><b>14일</b>개발 기간</li>
+      <li><b>114개</b>커밋</li>
+      <li><b>7,500줄</b>C# 코드</li>
+      <li><b>10개</b>FSM 상태</li>
     </ul>
-    <figure class="media"><img src="images/ch-gc-before.png" width="1284" height="312" loading="lazy" alt="리소스 캐싱 전: 리소스를 불러올 때마다 GC 스파이크가 생깁니다."><figcaption>리소스 캐싱 전: 리소스를 불러올 때마다 GC 스파이크가 생깁니다.</figcaption></figure>
-    <figure class="media"><img src="images/ch-gc-after.png" width="1283" height="329" loading="lazy" alt="리소스 캐싱 후: GC 그래프가 나타나지 않습니다."><figcaption>리소스 캐싱 후: GC 그래프가 나타나지 않습니다.</figcaption></figure>
 
-    <h3>기술을 고른 이유</h3>
-    <p><b>FSM.</b> 턴제 게임은 진행이 멈춰야 하는 시점이 있어서, 매 프레임 도는 엔진을 정해진 시점에만 움직이게 하려면 상태 머신이 필요했습니다. 상태가 계층으로 나뉘지 않아 HFSM은 쓰지 않았고, 사망을 빼면 전환이 한 방향이라 비헤이비어 트리도 필요하지 않았습니다.</p>
-    <p><b>UniTask.</b> 코인 연출처럼 자주 반복되는 대기를 코루틴으로 만들면 GC 할당이 계속 생깁니다. UniTask는 구조체 기반이라 할당이 거의 없고, CancellationToken으로 진행 중인 작업을 바로 취소할 수 있습니다.</p>
-    <figure class="media"><img src="images/ch-unitask-1.png" width="1255" height="90" loading="lazy" alt="UniTask 비동기 호출 프레임의 GC 할당 0B"><figcaption>UniTask로 대기하는 프레임: GC 할당이 0B입니다.</figcaption></figure>
-    <figure class="media"><img src="images/ch-unitask-2.png" width="1088" height="166" loading="lazy" alt="애니메이션 이벤트 프레임의 GC 할당 1.5KB"><figcaption>남은 예외: 애니메이션 이벤트(<code>OnAttacker</code>)가 호출되는 프레임에는 1.5KB가 할당됩니다.</figcaption></figure>
-    <p><b>JSON과 AES.</b> JSON은 계층 구조를 그대로 표현할 수 있고 Json.NET으로 클래스와 바로 변환됩니다. AES는 세이브 파일을 고쳐서 이득을 보는 것을 1차로 막기 위해 넣었습니다.</p>
-    <div class="pair">
-      <figure class="media"><img src="images/ch-save-plain.png" width="998" height="435" loading="lazy" alt="세이브 데이터 원본"><figcaption>세이브 데이터 원본</figcaption></figure>
-      <figure class="media"><img src="images/ch-save-aes.png" width="858" height="424" loading="lazy" alt="AES로 암호화한 세이브 데이터"><figcaption>AES로 암호화한 세이브 데이터</figcaption></figure>
-    </div>
+    <h3>주요 구현</h3>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>상태 10개 FSM으로 나눈 턴 전투</h4>
+        <p>턴제 게임은 진행이 멈춰야 하는 시점이 있어서, 전투 턴을 상태 10개의 FSM으로 나눠 정해진 시점에만 움직이게 했습니다. 플레이어와 적의 카드를 큐에 쌓아 합과 일방 공격을 판정합니다. 상태가 계층으로 나뉘지 않고 사망을 빼면 전환이 한 방향이라, HFSM과 비헤이비어 트리는 쓰지 않았습니다.</p>
+      </div>
+      
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>리소스 캐싱으로 GC 할당 0B</h4>
+        <p><code>ResourceManager</code>가 데이터와 이미지를 처음 한 번만 불러와 보관하도록 해서, 게임 시작 이후 리소스 로드로 생기는 GC 할당을 0B로 줄였습니다.</p>
+      </div>
+      <div class="pair">
+        <figure class="media"><img src="images/ch-gc-before.png" width="1284" height="312" loading="lazy" alt="캐싱 전: 리소스를 불러올 때마다 GC 스파이크가 생깁니다."><figcaption>캐싱 전: 리소스를 불러올 때마다 GC 스파이크가 생깁니다.</figcaption></figure>
+        <figure class="media"><img src="images/ch-gc-after.png" width="1283" height="329" loading="lazy" alt="캐싱 후: GC 그래프가 나타나지 않습니다."><figcaption>캐싱 후: GC 그래프가 나타나지 않습니다.</figcaption></figure>
+      </div>
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>UniTask로 만든 연출 대기</h4>
+        <p>코인 연출처럼 자주 반복되는 대기를 코루틴 대신 구조체 기반인 UniTask로 만들어 할당을 없앴고, CancellationToken으로 진행 중인 작업을 바로 취소할 수 있게 했습니다.</p>
+      </div>
+      <div class="stack">
+        <figure class="media"><img src="images/ch-unitask-1.png" width="1255" height="90" loading="lazy" alt="UniTask로 대기하는 프레임: GC 할당이 0B입니다."><figcaption>UniTask로 대기하는 프레임: GC 할당이 0B입니다.</figcaption></figure>
+        <figure class="media"><img src="images/ch-unitask-2.png" width="1088" height="166" loading="lazy" alt="남은 예외: 애니메이션 이벤트(OnAttacker)가 호출되는 프레임에는 1.5KB가 할당됩니다."><figcaption>남은 예외: 애니메이션 이벤트(<code>OnAttacker</code>)가 호출되는 프레임에는 1.5KB가 할당됩니다.</figcaption></figure>
+      </div>
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>JSON 데이터와 AES 세이브</h4>
+        <p>카드, 적, 상태 효과 데이터를 JSON으로 분리하고, 기획서의 용어를 enum 이름으로 그대로 썼습니다. 세이브 파일은 AES로 암호화해서, 파일을 고쳐 이득을 보는 것을 1차로 막습니다.</p>
+      </div>
+      <div class="pair">
+        <figure class="media"><img src="images/ch-save-plain.png" width="998" height="435" loading="lazy" alt="세이브 데이터 원본"><figcaption>세이브 데이터 원본</figcaption></figure>
+        <figure class="media"><img src="images/ch-save-aes.png" width="858" height="424" loading="lazy" alt="AES로 암호화한 세이브 데이터"><figcaption>AES로 암호화한 세이브 데이터</figcaption></figure>
+      </div>
+    </section>
 
     <h3>해결한 문제</h3>
-    <p><b>이전 턴의 카드가 손패에 남는 문제.</b> 재사용하려고 보관하는 카드가 덱 장수보다 계속 늘어나고 있었습니다. 덱을 만드는 함수를 전투당 한 번만 실행되는 라운드 시작으로 옮기고, 손패 초기화를 턴 종료 시점으로 바꿨습니다.</p>
-    <div class="pair">
-      <figure class="media"><video data-src="images/ch-hand-before.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 전: 이전 턴의 카드가 손패에 남습니다."></video><figcaption>수정 전: 이전 턴의 카드가 손패에 남습니다.</figcaption></figure>
-      <figure class="media"><video data-src="images/ch-hand-after.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 후"></video><figcaption>수정 후</figcaption></figure>
-    </div>
-    <p><b>적이 죽은 뒤 남은 아이템 사용이 취소되는 문제.</b> 죽은 적의 공격 차례가 남아 있어 오류가 났고, 그 오류가 진행 중이던 다른 비동기 작업까지 모두 끝내고 있었습니다. 비동기 함수에 CancellationToken을 넘기고, 적이 죽으면 그 공격만 취소하도록 바꿨습니다.</p>
-    <div class="pair">
-      <figure class="media"><video data-src="images/ch-item-before.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 전: 적이 죽은 뒤 남은 아이템 사용이 취소됩니다."></video><figcaption>수정 전: 적이 죽은 뒤 남은 아이템 사용이 취소됩니다.</figcaption></figure>
-      <figure class="media"><video data-src="images/ch-item-after.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 후"></video><figcaption>수정 후</figcaption></figure>
-    </div>
-    <p><b>맵 데이터가 저장되지 않는 문제.</b> 맵 노드가 이어진 노드를 리스트로 직접 들고 있어서, JSON으로 바꿀 때 서로를 끝없이 참조했습니다. 저장 전용 객체인 <code>MapGraphData</code>와 <code>MapNodeData</code>를 만들어 저장과 로드 때 변환하도록 했습니다.</p>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>이전 턴의 카드가 손패에 남는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>덱을 만드는 함수가 여러 번 실행되어, 재사용하려고 보관하는 카드가 덱 장수보다 계속 늘어났습니다.</dd>
+          <dt>해결</dt><dd>덱 생성을 전투당 한 번만 실행되는 라운드 시작으로 옮기고, 손패 초기화를 턴 종료 시점으로 바꿨습니다.</dd>
+        </dl>
+      </div>
+      <div class="pair">
+        <figure class="media"><video data-src="images/ch-hand-before.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 전: 이전 턴의 카드가 손패에 남습니다."></video><figcaption>수정 전: 이전 턴의 카드가 손패에 남습니다.</figcaption></figure>
+        <figure class="media"><video data-src="images/ch-hand-after.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 후"></video><figcaption>수정 후</figcaption></figure>
+      </div>
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>적이 죽은 뒤 남은 아이템 사용이 취소되는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>죽은 적의 공격 차례가 남아 오류가 났고, 그 오류가 진행 중이던 다른 비동기 작업까지 모두 끝냈습니다.</dd>
+          <dt>해결</dt><dd>비동기 함수에 CancellationToken을 넘기고, 적이 죽으면 그 공격만 취소하도록 바꿨습니다.</dd>
+        </dl>
+      </div>
+      <div class="pair">
+        <figure class="media"><video data-src="images/ch-item-before.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 전: 남은 아이템 사용이 취소됩니다."></video><figcaption>수정 전: 남은 아이템 사용이 취소됩니다.</figcaption></figure>
+        <figure class="media"><video data-src="images/ch-item-after.mp4" width="854" height="480" muted loop playsinline preload="none" aria-label="수정 후"></video><figcaption>수정 후</figcaption></figure>
+      </div>
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>맵 데이터가 저장되지 않는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>맵 노드가 이어진 노드를 리스트로 직접 들고 있어서, JSON으로 바꿀 때 서로를 끝없이 참조했습니다.</dd>
+          <dt>해결</dt><dd>저장 전용 객체인 <code>MapGraphData</code>와 <code>MapNodeData</code>를 만들어 저장과 로드 때 변환하도록 했습니다.</dd>
+        </dl>
+      </div>
+      
+    </section>
+
+    <h3>그 외</h3>
+    <p class="etc">갈림길이 있는 맵 생성, 상점, 휴식처, 보상 화면, 옵션, 사운드, 튜토리얼</p>
 
     <div class="sheet-links">
       <a href="https://youtu.be/LbQ4IRsDlQc" target="_blank" rel="noopener"><span class="logo logo-yt" aria-hidden="true"></span>플레이 영상 보기</a>
@@ -560,7 +633,7 @@
 
 <!-- 자세히 보기: 라스트 매지션 -->
 <dialog id="d-lm" aria-labelledby="h-lm">
-  <div class="sheet">
+  <div class="sheet v2">
     <div class="sheet-head">
       <div>
         <h2 id="h-lm">라스트 매지션</h2>
@@ -569,31 +642,60 @@
       <button class="close" type="button" data-close>닫기</button>
     </div>
 
-    <h3>어떤 게임인가</h3>
-    <p>최후의 마법사가 탑을 올라 마왕을 쓰러뜨리는 턴제 게임입니다.</p>
-
-    <h3>맡은 부분</h3>
-    <p>플레이어, 스킬, 타이틀 화면, 로딩 화면과 게임 상태 저장을 맡았습니다.</p>
-
-    <h3>만든 것</h3>
-    <ul>
-      <li><b>로딩 화면.</b> <code>LoadSceneAsync</code>와 코루틴으로 로딩 바가 있는 로딩 씬을 만들었습니다. 씬을 불러오는 동안 화면이 멈춘 것처럼 보이거나, 자세를 잡기 전의 캐릭터가 노출되는 것을 막기 위해서입니다.</li>
-      <li><b>스킬과 애니메이션 맞추기.</b> 애니메이션 이벤트로 모션의 정해진 지점에서 스킬 이펙트와 피격 판정이 나가게 했습니다. 모션보다 판정이 먼저 일어나는 어긋남이 사라졌습니다.</li>
-      <li>플레이어 기본 스탯과 전투 처리, 스킬 데이터 구조를 만들었습니다.</li>
-      <li>타이틀 화면의 카메라 연출과 캐릭터 애니메이션을 만들었습니다.</li>
+    <p class="intro">최후의 마법사가 탑을 올라 마왕을 쓰러뜨리는 턴제 게임입니다. 저는 <b>플레이어, 스킬, 타이틀 화면, 로딩 화면과 게임 상태 저장</b>을 맡았습니다.</p>
+    <ul class="chips">
+      <li><b>9일</b>개발 기간</li>
+      <li><b>3인</b>팀</li>
     </ul>
-    <div class="pair">
-      <figure class="media"><video data-src="images/lm-loading-before.mp4" width="960" height="526" muted loop playsinline preload="none" aria-label="로딩 화면 적용 전"></video><figcaption>로딩 화면 적용 전</figcaption></figure>
-      <figure class="media"><video data-src="images/lm-loading-after.mp4" width="960" height="534" muted loop playsinline preload="none" aria-label="로딩 화면 적용 후"></video><figcaption>로딩 화면 적용 후</figcaption></figure>
-    </div>
-    <div class="pair">
-      <figure class="media"><video data-src="images/lm-event-before.mp4" width="960" height="520" muted loop playsinline preload="none" aria-label="애니메이션 이벤트 적용 전: 판정이 모션보다 먼저 나갑니다."></video><figcaption>애니메이션 이벤트 적용 전: 판정이 모션보다 먼저 나갑니다.</figcaption></figure>
-      <figure class="media"><video data-src="images/lm-event-after.mp4" width="960" height="522" muted loop playsinline preload="none" aria-label="애니메이션 이벤트 적용 후"></video><figcaption>애니메이션 이벤트 적용 후</figcaption></figure>
-    </div>
+
+    <h3>주요 구현</h3>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>로딩 화면</h4>
+        <p><code>LoadSceneAsync</code>와 코루틴으로 로딩 바가 있는 로딩 씬을 만들었습니다. 씬을 불러오는 동안 화면이 멈춘 것처럼 보이거나, 자세를 잡기 전의 캐릭터가 노출되는 것을 막기 위해서입니다.</p>
+      </div>
+      <div class="pair">
+        <figure class="media"><video data-src="images/lm-loading-before.mp4" width="960" height="526" muted loop playsinline preload="none" aria-label="적용 전"></video><figcaption>적용 전</figcaption></figure>
+        <figure class="media"><video data-src="images/lm-loading-after.mp4" width="960" height="534" muted loop playsinline preload="none" aria-label="적용 후"></video><figcaption>적용 후</figcaption></figure>
+      </div>
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>애니메이션 이벤트로 판정 맞추기</h4>
+        <p>애니메이션 이벤트로 모션의 정해진 지점에서 스킬 이펙트와 피격 판정이 나가게 해서, 모션보다 판정이 먼저 일어나는 어긋남을 없앴습니다.</p>
+      </div>
+      <div class="pair">
+        <figure class="media"><video data-src="images/lm-event-before.mp4" width="960" height="520" muted loop playsinline preload="none" aria-label="적용 전: 판정이 모션보다 먼저 나갑니다."></video><figcaption>적용 전: 판정이 모션보다 먼저 나갑니다.</figcaption></figure>
+        <figure class="media"><video data-src="images/lm-event-after.mp4" width="960" height="522" muted loop playsinline preload="none" aria-label="적용 후"></video><figcaption>적용 후</figcaption></figure>
+      </div>
+    </section>
 
     <h3>해결한 문제</h3>
-    <p><b>스킬이 여러 번 시전되는 문제.</b> 처음에는 파티클의 반복 재생으로 보고 루핑을 껐는데, 그 뒤 스킬 자체가 두 번 실행되고 있다는 것을 확인했습니다. 애니메이션 클립에 같은 함수가 이중으로 등록되어 있어서 이를 제거했습니다.</p>
-    <p><b>투사체가 나가자마자 사라지는 문제.</b> 같은 위치에서 동시에 생성된 투사체끼리 충돌하고 있었습니다. 투사체 전용 레이어를 만들고 충돌 매트릭스에서 서로 무시하도록 설정했습니다.</p>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>스킬이 여러 번 시전되는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>애니메이션 클립에 같은 함수가 이중으로 등록되어 있었습니다. 처음에는 파티클의 반복 재생으로 보고 루핑을 껐는데, 그 뒤에도 스킬 자체가 두 번 실행되는 것을 확인했습니다.</dd>
+          <dt>해결</dt><dd>이중으로 등록된 함수를 제거하고, 파티클의 루핑도 해제했습니다.</dd>
+        </dl>
+      </div>
+      
+    </section>
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>투사체가 나가자마자 사라지는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>같은 위치에서 동시에 생성된 투사체끼리 충돌하고 있었습니다.</dd>
+          <dt>해결</dt><dd>투사체 전용 레이어를 만들고, 충돌 매트릭스에서 서로 무시하도록 설정했습니다.</dd>
+        </dl>
+      </div>
+      
+    </section>
+
+    <h3>그 외</h3>
+    <p class="etc">플레이어 기본 스탯과 전투 처리, 스킬 데이터 구조, 타이틀 화면의 카메라 연출과 캐릭터 애니메이션</p>
 
     <div class="sheet-links">
       <a href="https://youtu.be/2JqrTg7JXtc" target="_blank" rel="noopener"><span class="logo logo-yt" aria-hidden="true"></span>소개 영상 보기</a>
@@ -604,7 +706,7 @@
 
 <!-- 자세히 보기: 드래곤 슬레이어 -->
 <dialog id="d-bossraid" aria-labelledby="h-bossraid">
-  <div class="sheet">
+  <div class="sheet v2">
     <div class="sheet-head">
       <div>
         <h2 id="h-bossraid">드래곤 슬레이어</h2>
@@ -613,34 +715,49 @@
       <button class="close" type="button" data-close>닫기</button>
     </div>
 
-    <h3>어떤 게임인가</h3>
-    <p>최대 4명이 함께 드래곤의 공격을 피하고 스킬로 공략하는 멀티플레이 액션 게임입니다. Photon PUN으로 접속합니다.</p>
-
-    <h3>맡은 부분</h3>
-    <p>스킬 시스템과 UI, 사운드를 맡았습니다.</p>
-
-    <h3>만든 것</h3>
-    <ul>
-      <li>근접 스킬 3종과 마법 스킬 3종을 만들고, 수치를 <code>SkillData.json</code>으로 분리했습니다.</li>
-      <li><b>범위 스킬 판정.</b> 범위 스킬은 애니메이션 클립이 필요한 순간에만 Collider를 켜도록 했습니다.</li>
-      <li>스킬 이펙트를 오브젝트 풀링으로 생성하고, Photon RPC로 스킬 사용과 피격을 다른 플레이어 화면과 동기화했습니다.</li>
-      <li>로비, 대기 타이머, 전투 종료 화면과 스킬 효과음을 만들었습니다.</li>
+    <p class="intro">최대 4명이 함께 드래곤의 공격을 피하고 스킬로 공략하는 멀티플레이 액션 게임입니다(Photon PUN). 저는 <b>스킬 시스템과 UI, 사운드</b>를 맡았습니다.</p>
+    <ul class="chips">
+      <li><b>12일</b>개발 기간</li>
+      <li><b>6종</b>스킬</li>
+      <li><b>200회 → 2회</b>쿨타임 패킷 (계산값)</li>
     </ul>
-    <div class="pair">
-      <figure class="media"><img src="images/br-area.png" width="798" height="337" loading="lazy" alt="범위 스킬: 애니메이션 클립으로 Collider를 켜고 끕니다."><figcaption>범위 스킬: 애니메이션 클립으로 Collider를 켜고 끕니다.</figcaption></figure>
-      <figure class="media"><img src="images/br-projectile.png" width="704" height="182" loading="lazy" alt="투사체: 파티클 시스템의 Collision으로 판정합니다."><figcaption>투사체: 파티클 시스템의 Collision으로 판정합니다.</figcaption></figure>
-    </div>
 
-    <h3>쿨타임 동기화</h3>
-    <p>스킬 쿨타임은 사용한 플레이어의 화면과 마스터 클라이언트가 함께 셉니다. 쿨타임이 끝나면 클라이언트가 마스터에게 확인을 요청하고, 마스터의 기록에서도 끝난 것이 확인되면 초기화합니다.</p>
-    <p>매 주기마다 값을 보내는 <code>OnPhotonSerializeView</code> 대신, 필요한 순간에만 보내는 RPC를 골랐습니다. 초당 10회 송신 설정에서 쿨타임 20초인 스킬을 기준으로 계산하면, 약 200회 보낼 패킷이 2회로 줄어듭니다. <code>CustomProperties</code>는 접속이 끝날 때까지 서버에 값이 남아서 쓰지 않았습니다.</p>
-    <figure class="media small"><video data-src="images/br-cooldown.mp4" width="400" height="324" muted loop playsinline preload="none" aria-label="쿨타임이 흐르는 모습. 차이가 보이도록 에디터마다 업데이트 속도를 다르게 줬습니다."></video><figcaption>쿨타임이 흐르는 모습. 차이가 보이도록 에디터마다 업데이트 속도를 다르게 줬습니다.</figcaption></figure>
-    <p><b>한계.</b> 처음 목적은 클라이언트의 쿨타임 변조를 막는 것이었지만, 스킬을 쓸 수 있는지는 여전히 클라이언트가 판단하기 때문에 쿨타임을 강제로 끝내는 경우는 막지 못합니다. 스킬 사용 요청을 마스터가 자기 기록으로 검증하도록 바꾸면 막을 수 있습니다.</p>
-    <p>이 코드는 최종 병합 과정에서 빠져 main 브랜치에는 남아 있지 않습니다. <a href="https://github.com/RGovernment/BossRaid/blob/078598b1ac9978df165ff056d7434bfb0d76c33e/Assets/JJH/Script/Skill/Main/SkillSpawner.cs" target="_blank" rel="noopener">코드가 있던 시점의 SkillSpawner.cs 보기</a></p>
+    <h3>주요 구현</h3>
+
+    <section class="feat">
+      <div class="feat-text">
+        <h4>스킬 6종과 범위 판정</h4>
+        <p>근접 스킬 3종과 마법 스킬 3종을 만들고, 수치를 <code>SkillData.json</code>으로 분리했습니다. 범위 스킬은 애니메이션 클립이 필요한 순간에만 Collider를 켜도록 했습니다.</p>
+      </div>
+      <figure class="media"><img src="images/br-area.png" width="798" height="337" loading="lazy" alt="범위 스킬: 애니메이션 클립으로 Collider를 켜고 끕니다."><figcaption>범위 스킬: 애니메이션 클립으로 Collider를 켜고 끕니다.</figcaption></figure>
+    </section>
+    <section class="feat">
+      <div class="feat-text">
+        <h4>마스터와 함께 세는 쿨타임</h4>
+        <p>스킬 쿨타임은 사용한 플레이어와 마스터 클라이언트가 함께 세고, 끝나면 마스터에게 확인을 받아 초기화합니다. 매 주기 값을 보내는 <code>OnPhotonSerializeView</code> 대신 필요한 순간에만 RPC를 보내, 초당 10회 송신과 쿨타임 20초 기준으로 약 200회의 송신을 2회로 줄였습니다(계산값). <code>CustomProperties</code>는 접속이 끝날 때까지 서버에 값이 남아서 쓰지 않았습니다.</p>
+      </div>
+      <figure class="media"><video data-src="images/br-cooldown.mp4" width="400" height="324" muted loop playsinline preload="none" aria-label="쿨타임이 흐르는 모습. 차이가 보이도록 에디터마다 업데이트 속도를 다르게 줬습니다."></video><figcaption>쿨타임이 흐르는 모습. 차이가 보이도록 에디터마다 업데이트 속도를 다르게 줬습니다.</figcaption></figure>
+    </section>
+    <p class="note"><b>한계.</b> 처음 목적은 클라이언트의 쿨타임 변조를 막는 것이었지만, 스킬을 쓸 수 있는지는 여전히 클라이언트가 판단하기 때문에 쿨타임을 강제로 끝내는 경우는 막지 못합니다. 스킬 사용 요청을 마스터가 자기 기록으로 검증하도록 바꾸면 막을 수 있습니다.</p>
 
     <h3>해결한 문제</h3>
-    <p><b>투사체 피격 판정이 나지 않는 문제.</b> 파티클은 화면에서는 움직여도 월드 좌표의 오브젝트가 움직이는 것이 아니라서, 따로 붙인 Collider가 이펙트 위치를 따라가지 못했습니다. 판정을 파티클 시스템의 Collision 옵션으로 옮기고, 튕겨 나가는 동작을 없애 적중하면 사라지게 했습니다.</p>
-    <figure class="media small"><img src="images/br-collision.png" width="560" height="253" loading="lazy" alt="Collider가 이펙트 위치를 따라가지 못하는 모습"><figcaption>수정 전: Collider가 이펙트 위치를 따라가지 못합니다.</figcaption></figure>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>투사체 피격 판정이 나지 않는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>파티클은 화면에서는 움직여도 월드 좌표의 오브젝트가 움직이는 것이 아니라서, 따로 붙인 Collider가 이펙트 위치를 따라가지 못했습니다.</dd>
+          <dt>해결</dt><dd>판정을 파티클 시스템의 Collision 옵션으로 옮기고, 튕겨 나가는 동작을 없애 적중하면 사라지게 했습니다.</dd>
+        </dl>
+      </div>
+      <div class="pair">
+        <figure class="media"><img src="images/br-collision.png" width="560" height="253" loading="lazy" alt="수정 전: Collider가 이펙트 위치를 따라가지 못합니다."><figcaption>수정 전: Collider가 이펙트 위치를 따라가지 못합니다.</figcaption></figure>
+        <figure class="media"><img src="images/br-projectile.png" width="704" height="182" loading="lazy" alt="투사체 스킬: 지금은 파티클 시스템의 Collision으로 판정합니다."><figcaption>투사체 스킬: 지금은 파티클 시스템의 Collision으로 판정합니다.</figcaption></figure>
+      </div>
+    </section>
+
+    <h3>그 외</h3>
+    <p class="etc">스킬 이펙트 오브젝트 풀링, Photon RPC로 스킬 사용과 피격 동기화, 로비와 대기 타이머, 전투 종료 화면, 스킬 효과음</p>
 
     <div class="sheet-links">
       <a href="https://youtu.be/MAZayIe3OFw" target="_blank" rel="noopener"><span class="logo logo-yt" aria-hidden="true"></span>플레이 영상 보기</a>
@@ -651,7 +768,7 @@
 
 <!-- 자세히 보기: NoMorePotion -->
 <dialog id="d-nmp" aria-labelledby="h-nmp">
-  <div class="sheet">
+  <div class="sheet v2">
     <div class="sheet-head">
       <div>
         <h2 id="h-nmp">NoMorePotion</h2>
@@ -660,46 +777,62 @@
       <button class="close" type="button" data-close>닫기</button>
     </div>
 
-    <h3>어떤 게임인가</h3>
-    <p>무엇이든 합치면 포션이 되는 세계에서, 낮에는 재료를 모으고 밤에는 몰려오는 몬스터로부터 수정 구슬을 지키는 생존 게임입니다.</p>
-
-    <h3>맡은 부분</h3>
-    <p>몬스터 AI와 보스, 몬스터의 네트워크 동기화, 지켜야 하는 수정 구슬, 인벤토리와 조합 화면을 맡았습니다.</p>
-
-    <h3>만든 것</h3>
-    <ul>
-      <li>일반 몬스터 6종과 지역별 보스 6종(초원, 숲, 사막, 빙하, 용암, 마왕성)을 만들었고, 보스 스킬은 모두 15개입니다.</li>
-      <li>몬스터의 행동을 등장, 대기, 순찰, 추적, 공격 대기, 공격, 사망의 상태 7개로 나눈 FSM으로 구현하고, 늑대 무리에는 대형 유지, 선회, 땅찍기 상태를 더했습니다.</li>
-      <li><b>공격 선택기.</b> 사거리 안에 있고 쿨타임이 끝난 공격 중에서 가중치로 하나를 뽑고, 방금 쓴 공격은 가중치를 낮춰 같은 공격이 연달아 나오지 않게 했습니다. 일반 몬스터와 보스가 같은 선택기를 씁니다.</li>
-      <li>몬스터 수치, 보스 수치, 보스 스킬, 한글 텍스트를 JSON 파일 4개로 나눴습니다. 불러올 때 스킬 번호가 겹치거나 범위를 벗어나는지, 연결한 상태 효과가 실제로 있는지 검사해서, 데이터를 잘못 고친 것을 게임을 켜자마자 알 수 있게 했습니다.</li>
-      <li><b>카운터.</b> 보스가 스킬을 준비하는 동안 플레이어들이 정해진 양 이상의 피해를 넣으면 스킬이 끊기고, 쌓인 피해량은 보스 체력바에 게이지로 보입니다.</li>
-      <li>NavMesh로 대상까지 실제로 갈 수 있는지 계산해서, 갈 수 없는 상태가 이어지면 추적을 멈추고 잠시 그 대상을 다시 쫓지 않게 했습니다.</li>
-      <li>공용 인벤토리와 포션 조합·분해 창, 조합할 짝 재료 강조, 성공 확률 표시, 아이템과 버프·디버프 툴팁을 만들었습니다.</li>
+    <p class="intro">무엇이든 합치면 포션이 되는 세계에서, 낮에는 재료를 모으고 밤에는 몰려오는 몬스터로부터 수정 구슬을 지키는 생존 게임입니다. 저는 <b>몬스터 AI와 보스, 몬스터 네트워크 동기화, 수정 구슬, 인벤토리와 조합 화면</b>을 맡았습니다.</p>
+    <ul class="chips">
+      <li><b>12종</b>몬스터와 보스</li>
+      <li><b>15개</b>보스 스킬</li>
+      <li><b>7개</b>FSM 상태</li>
+      <li><b>4개</b>JSON 데이터 파일</li>
     </ul>
-    <div class="pair">
-      <figure class="media"><video data-src="images/nmp-wolf.mp4" width="394" height="222" muted loop playsinline preload="none" aria-label="늑대 무리: 대형을 유지하며 추적하고 선회합니다."></video><figcaption>늑대 무리: 대형을 유지하며 추적하고 선회합니다.</figcaption></figure>
-      <figure class="media"><video data-src="images/nmp-skill.mp4" width="426" height="240" muted loop playsinline preload="none" aria-label="공격 선택기가 고른 보스 스킬 패턴"></video><figcaption>공격 선택기가 고른 보스 스킬 패턴</figcaption></figure>
-    </div>
 
-    <h3>기술을 고른 이유</h3>
-    <p><b>UniTask 판단 루프.</b> 매 프레임 <code>Update()</code>로 판단하면 몬스터 수만큼 판단 횟수가 늘어나서, 0.1초마다 다음 상태를 정하도록 판단 주기를 고정했습니다. 코루틴과 달리 CancellationToken으로 루프를 확실하게 끊을 수 있어, 오브젝트 풀로 재사용되는 몬스터에 이전 루프가 남지 않습니다.</p>
-    <p><b>데이터로 고르는 공격 선택기.</b> 보스 6종의 스킬 15개를 보스마다 조건문으로 짜면 보스가 늘수록 코드가 늘어나서, 사거리와 쿨타임, 가중치는 JSON 데이터로 두고 고르는 방법만 코드로 두었습니다.</p>
+    <h3>주요 구현</h3>
 
-    <h3>멀티플레이에서 판정을 한 곳에 모으기</h3>
-    <p>몬스터와 수정 구슬이 받는 피해와 회복은 각자의 화면에서 계산하지 않고 마스터 클라이언트에게 RPC로 보내 계산한 뒤, 결과 체력만 다른 플레이어에게 보냅니다. 카운터 성공 여부도 마스터가 판정합니다. 플레이어마다 결과가 달라지지 않게 하기 위해서입니다.</p>
-    <p>마스터가 게임 도중에 나가면 새 마스터가 몬스터 AI를 이어받아 다시 움직이게 하고, 쓰러지던 몬스터는 사망 연출을 마저 진행합니다.</p>
-    <figure class="media"><video data-src="images/nmp-counter.mp4" width="960" height="326" muted loop playsinline preload="none" aria-label="두 플레이어 화면에서 체력과 카운터 결과가 같게 보입니다."></video><figcaption>두 플레이어 화면에서 체력과 카운터 결과가 같게 보입니다.</figcaption></figure>
+    <section class="feat">
+      <div class="feat-text">
+        <h4>상태 7개 FSM과 0.1초 판단 루프</h4>
+        <p>일반 몬스터, 보스, 늑대 무리가 같은 상태 머신 위에서 움직입니다. 매 프레임 대신 UniTask 루프가 0.1초마다 다음 상태를 정해 판단 횟수를 줄였고, 풀로 돌아간 몬스터의 루프는 CancellationToken으로 바로 끊습니다.</p>
+      </div>
+      <figure class="media"><video data-src="images/nmp-wolf.mp4" width="394" height="222" muted loop playsinline preload="none" aria-label="늑대 무리 전투"></video><figcaption>늑대 무리에는 대형 유지, 선회, 땅찍기 상태를 더했습니다.</figcaption></figure>
+    </section>
+
+    <section class="feat">
+      <div class="feat-text">
+        <h4>데이터로 고르는 공격 선택기</h4>
+        <p>사거리 안이고 쿨타임이 끝난 공격 중 가중치로 하나를 뽑고, 방금 쓴 공격은 가중치를 낮춰 연달아 나오지 않게 했습니다. 보스 스킬 15개를 조건문 대신 JSON 수치로 다루고, 불러올 때 잘못된 데이터를 검사합니다.</p>
+      </div>
+      <figure class="media"><video data-src="images/nmp-skill.mp4" width="426" height="240" muted loop playsinline preload="none" aria-label="보스 스킬 패턴"></video><figcaption>선택기가 고른 보스 스킬 패턴</figcaption></figure>
+    </section>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>판정은 마스터 클라이언트 한 곳에서</h4>
+        <p>몬스터와 수정 구슬의 피해·회복, 카운터 성공 여부를 마스터가 계산하고 결과만 보내, 4명의 화면에서 결과가 달라지지 않게 했습니다. 마스터가 나가면 새 마스터가 몬스터 AI를 이어받습니다.</p>
+      </div>
+      <figure class="media"><video data-src="images/nmp-counter.mp4" width="960" height="326" muted loop playsinline preload="none" aria-label="두 플레이어 화면의 카운터 판정"></video><figcaption>보스가 스킬을 준비하는 동안 피해가 쌓이면 스킬이 끊깁니다. 두 화면의 결과가 같습니다.</figcaption></figure>
+    </section>
 
     <h3>해결한 문제</h3>
-    <p><b>몬스터가 한 지점으로 몰려 겹치는 문제.</b> 모든 몬스터의 추적 목적지가 대상의 위치 하나라서, 서로 밀치며 한 덩어리로 겹치고 뒤쪽 몬스터는 공격하지 못했습니다. 대상 둘레에 공격 자리 3개를 두는 슬롯제로 바꿔, 몬스터가 다가오는 방향에서 가장 가까운 빈자리를 맡고 자리가 없으면 바깥에서 기다리게 했습니다. 1.5초 동안 갱신이 없으면 자리를 반납해 다른 몬스터가 들어옵니다.</p>
-    <div class="pair">
-      <figure class="media"><video data-src="images/nmp-slot-before.mp4" width="716" height="498" muted loop playsinline preload="none" aria-label="수정 전: 한 지점으로 몰려 겹칩니다."></video><figcaption>수정 전: 한 지점으로 몰려 겹칩니다.</figcaption></figure>
-      <figure class="media"><video data-src="images/nmp-slot-after.mp4" width="794" height="530" muted loop playsinline preload="none" aria-label="수정 후: 자리를 나눠 둘러쌉니다."></video><figcaption>수정 후: 자리를 나눠 둘러쌉니다.</figcaption></figure>
-    </div>
+
+    <section class="feat wide">
+      <div class="feat-text">
+        <h4>몬스터가 한 지점으로 몰려 겹치는 문제</h4>
+        <dl class="cause">
+          <dt>원인</dt><dd>모든 몬스터의 목적지가 대상의 위치 하나라서 서로 밀치며 겹쳤고, 뒤쪽 몬스터는 공격하지 못했습니다.</dd>
+          <dt>해결</dt><dd>대상 둘레에 공격 자리 3개를 두고, 몬스터가 가장 가까운 빈자리를 맡게 했습니다. 자리가 없으면 바깥에서 기다리고, 1.5초 동안 갱신이 없으면 자리를 반납합니다.</dd>
+        </dl>
+      </div>
+      <div class="pair">
+        <figure class="media"><video data-src="images/nmp-slot-before.mp4" width="716" height="498" muted loop playsinline preload="none" aria-label="수정 전"></video><figcaption>수정 전: 한 지점으로 몰려 겹칩니다.</figcaption></figure>
+        <figure class="media"><video data-src="images/nmp-slot-after.mp4" width="794" height="530" muted loop playsinline preload="none" aria-label="수정 후"></video><figcaption>수정 후: 자리를 나눠 둘러쌉니다.</figcaption></figure>
+      </div>
+    </section>
+
+    <h3>그 외</h3>
+    <p class="etc">NavMesh로 갈 수 없는 대상은 추적을 멈추는 도달 판정, 공용 인벤토리와 포션 조합·분해 창, 아이템과 버프·디버프 툴팁</p>
 
     <div class="sheet-links">
       <a href="https://youtu.be/Irb2ha07Dd0" target="_blank" rel="noopener"><span class="logo logo-yt" aria-hidden="true"></span>트레일러 보기</a>
-      <a href="https://github.com/Wanghyesung/NoMorePotion/tree/dev" target="_blank" rel="noopener"><span class="logo logo-gh" aria-hidden="true"></span>GitHub에서 코드 보기</a>
+      <a href="https://github.com/RGovernment/NoMorePotion" target="_blank" rel="noopener"><span class="logo logo-gh" aria-hidden="true"></span>GitHub에서 코드 보기</a>
     </div>
   </div>
 </dialog>
