@@ -639,7 +639,9 @@
     dialog .media img, dialog .media video { max-height: 58mm; width: auto; max-width: 100%; object-fit: contain; }
     dialog .pair .media img, dialog .pair .media video { max-height: 46mm; }
     dialog .item > .media, dialog .item > .pair, dialog .item > .diagram { margin-top: 8px; }
-    dialog .media video ~ figcaption::after { content: " (영상은 사이트에서 재생됩니다)"; }
+    /* PDF에서는 시연 영상을 빼고, 포트폴리오 페이지 아래 안내 문구 하나로 대신합니다 */
+    dialog .media:has(video) { display: none !important; }
+    dialog .pair:not(:has(.media:not(:has(video)))) { display: none !important; }
     .proof-tag { font-size: 11px; }
   }
 
@@ -888,7 +890,7 @@
       </div>
     </div>
   </section>
-  <p class="print-url">프로젝트 이름이나 화면을 누르면 상세 페이지로 이동합니다. 웹 버전: <a href="https://rgovernment.github.io/portfolio/">https://rgovernment.github.io/portfolio/</a></p>
+  <p class="print-url">프로젝트 이름이나 화면을 누르면 상세 페이지로 이동합니다. 기능 시연 영상은 웹 버전에서 볼 수 있습니다: <a href="https://rgovernment.github.io/portfolio/">https://rgovernment.github.io/portfolio/</a></p>
 </main>
 
 <!-- ========== 이력서 ==========
