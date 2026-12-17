@@ -530,9 +530,9 @@
     .rs-meta { display: block; margin-left: 0; }
   }
   @page resume { size: A4 portrait; margin: 12mm 14mm; }
-  /* 화면 배치는 첫 페이지(가로) 기준으로 정해지므로 기본 페이지를 A4 가로로 둡니다 */
-  @page { size: A4 landscape; margin: 0; }
-  @page portfolio { size: A4 landscape; margin: 0; }
+  /* PDF는 모든 페이지를 A4 세로로 맞춥니다 */
+  @page { size: A4 portrait; margin: 0; }
+  @page portfolio { size: A4 portrait; margin: 0; }
   @page letter { size: A4 portrait; margin: 16mm 18mm; }
   .screen { page: portfolio; }
   .letter { page: letter; }
@@ -668,10 +668,24 @@
   .letter-ver { animation: ver-in .25s ease; }
   @keyframes ver-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) { .mode-switch::before, .mode-switch button { transition: none; } .letter-ver { animation: none; } }
+  .letter-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .letter-tools .mode-switch { margin-bottom: 0; }
+  .pdf-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px 3px 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+    font: inherit; font-size: 12.5px; line-height: 1.5; color: var(--ink); cursor: pointer;
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .pdf-btn svg { width: 14px; height: 14px; }
+  .pdf-btn:hover { border-color: var(--brass); color: var(--brass); }
+  .pdf-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  /* 인쇄(PDF): 기본은 요약. 'PDF' 버튼으로 전체를 고른 경우에만 전체가 나옵니다. */
   @media print {
-    .mode-switch { display: none; }
+    .mode-switch, .pdf-btn { display: none; }
     .letter-ver[data-ver="short"] { display: block !important; }
     .letter-ver[data-ver="full"] { display: none !important; }
+    html.print-full .letter-ver[data-ver="short"] { display: none !important; }
+    html.print-full .letter-ver[data-ver="full"] { display: block !important; }
   }
   /* ---------- 자기소개서 요약: 문장 → 근거 카드 ---------- */
   .letter-ver[data-ver="short"] .letter-item h3 { margin: 18px 0 2px; }
@@ -726,6 +740,27 @@
     .ev { font-size: 10.5px; padding: 6px 22px 6px 9px; }
     a.ev::after { top: 6px; right: 8px; }
     .ev-src { font-size: 9.5px; }
+  }
+  /* 인쇄: 포트폴리오를 A4 세로 한 장으로. 이력서와 겹치는 사진·이름·헤드라인·기술은 빼고,
+     위에는 프로젝트, 아래에는 이 페이지에만 있는 '기획서와 코드'와 '일하는 방식'을 둡니다 */
+  @media print {
+    .screen {
+      grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 0; padding: 16mm 16mm 12mm; height: 297mm;
+    }
+    .screen::before { content: "포트폴리오"; margin: 0 0 14px; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--brass); }
+    .work { order: 1; gap: 12px; min-height: 0; }
+    .me { order: 2; }
+    .me > .who, .me > h1, .notes > dt:last-of-type, .notes > dd:last-of-type { display: none; }
+    .me {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 34px; align-items: start;
+      margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line);
+    }
+    .dict td { font-size: 14px; padding: 6px 0; }
+    .dict caption { font-size: 12px; padding-top: 8px; }
+    .notes { font-size: 12.5px; gap: 10px 0; }
+    .trio { gap: 14px; }
+    .screen > .print-url { order: 3; position: static; margin: 16px 0 0; }
   }
 </style>
 </head>
@@ -1006,9 +1041,12 @@
 <main class="letter" id="view-letter">
   <header class="letter-head">
     <p class="sec-kicker">자기소개서</p>
-    <div class="mode-switch" role="group" aria-label="자기소개서 보기 방식" data-mode="short">
-      <button type="button" data-mode="short" aria-pressed="true">요약</button>
-      <button type="button" data-mode="full" aria-pressed="false">전체</button>
+    <div class="letter-tools">
+      <div class="mode-switch" role="group" aria-label="자기소개서 보기 방식" data-mode="short">
+        <button type="button" data-mode="short" aria-pressed="true">요약</button>
+        <button type="button" data-mode="full" aria-pressed="false">전체</button>
+      </div>
+      <button class="pdf-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>요약본 PDF</span></button>
     </div>
   </header>
 
@@ -1880,10 +1918,27 @@
     var box = document.querySelector('.mode-switch');
     if (!box) return;
     var vers = document.querySelectorAll('.letter-ver');
+    var pdfBtn = document.querySelector('.pdf-btn');
+    var pdfLabel = pdfBtn && pdfBtn.querySelector('span');
+    // PDF 버튼: 지금 보고 있는 자기소개서(요약/전체)로 인쇄 창을 엽니다. 파일 이름도 그에 맞춰 바꿉니다.
+    if (pdfBtn) {
+      var baseTitle = document.title;
+      pdfBtn.addEventListener('click', function () {
+        var full = box.getAttribute('data-mode') === 'full';
+        document.documentElement.classList.toggle('print-full', full);
+        document.title = full ? '조정훈_포트폴리오_자기소개서_전체' : '조정훈_포트폴리오_자기소개서_요약';
+        window.print();
+      });
+      window.addEventListener('afterprint', function () {
+        document.documentElement.classList.remove('print-full');
+        document.title = baseTitle;
+      });
+    }
     function set(mode, save) {
       box.setAttribute('data-mode', mode);
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
       vers.forEach(function (v) { v.hidden = v.getAttribute('data-ver') !== mode; });
+      if (pdfLabel) pdfLabel.textContent = mode === 'full' ? '전체본 PDF' : '요약본 PDF';
       if (save) {
         try { localStorage.setItem('letter-mode', mode); } catch (e) {}
         try {
