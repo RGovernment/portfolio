@@ -75,7 +75,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .tabs{display:none}
 #hello h2{font-size:clamp(30px,4.5vw,64px)}
 #hello .top{display:grid;grid-template-columns:minmax(0,1fr) clamp(210px,23vw,390px);gap:30px 5vw;align-items:center}#hello .top table{margin-top:20px;max-width:560px}
-#hello figure{margin:0;padding:14px;background:var(--ivory);box-shadow:0 22px 30px rgba(22,36,44,.3)}#hello figure img,#hello figure span{display:grid;width:100%;aspect-ratio:3/4;object-fit:cover}#hello figure span{place-content:center;text-align:center;background:#dfe5e3;color:#3c525e;font-size:14.5px;line-height:1.6}#hello figure span b{font-size:17px;color:var(--ink)}
+#hello figure{margin:0;padding:14px;background:var(--ivory);box-shadow:0 22px 30px rgba(22,36,44,.3)}#hello figure img,#hello figure span{display:grid;width:100%;aspect-ratio:3/4;object-fit:cover}#hello figure span{place-content:center;text-align:center;background:#dfe5e3;color:#3c525e;font-size:14.5px;line-height:1.6}#hello figure .plus{background:linear-gradient(#6f858f,#6f858f) center/52px 5px no-repeat,linear-gradient(#6f858f,#6f858f) center/5px 52px no-repeat,#dfe5e3}
 #hello table{width:100%;border-collapse:collapse;font-size:16px}#hello caption{text-align:left;font-size:14.5px;padding-bottom:8px}#hello td,#hello th{text-align:left;padding:5px 0;border-top:1px solid rgba(22,36,44,.35)}#hello th{font-weight:700}#hello code{font-family:var(--mono)}
 #hello ul{list-style:none;margin:clamp(22px,3.4vh,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:26px 4vw}#hello li{border-top:3px solid var(--ink);padding-top:14px}#hello li b{display:block;font:700 20px/1.35 var(--sans);margin-bottom:6px}
 @media(max-height:700px),(max-aspect-ratio:105/100){#hello li{background:var(--ivory);padding:14px 18px 16px;box-shadow:0 12px 18px rgba(22,36,44,.18)}#hello .top table{background:var(--ivory);box-shadow:0 12px 18px rgba(22,36,44,.18)}#hello .top caption{background:var(--ivory);padding:12px 16px 8px}#hello .top td,#hello .top th{padding:7px 16px}}
@@ -186,7 +186,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
     <div class="rs-row">
       <h2 class="rs-label">교육</h2>
       <div class="rs-body">
-        <p>AI를 활용한 메타버스 Unity 게임 부트캠프 · 디벨로켓 <span class="rs-meta">2026.06.05 ~ 2026.12.22 (수료 예정)</span></p>
+        <p>AI를 활용한 메타버스 Unity 게임 부트캠프 · 디벨로켓 <span class="rs-meta">2026.06.05 ~ 2026.12.22 (수료)</span></p>
       </div>
     </div>
 
@@ -338,7 +338,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 </style>
 <div class="tabs" id="tabs" style="position:fixed"></div><div class="side" id="side" style="position:fixed"><button id="prevR" hidden></button><button id="nextR" hidden></button></div>
 <canvas id="gl" aria-hidden="true"></canvas>
-<div id="me"><h1>조정훈</h1><p><b>Unity 클라이언트 개발자</b> <span class="line">수치는 데이터로, 규칙은 구조로 만드는 개발자입니다.</span></p><p>보고 싶은 곳을 눌러 주세요.</p></div>
+<div id="me"><h1>조정훈</h1><p><b>Unity 클라이언트 개발자</b> <span class="line">수치는 데이터로, 규칙은 구조로 만드는 개발자입니다.</span></p><p>보고 싶은 층을 선택해 주세요.</p></div>
 <button id="home">조정훈</button>
 <button id="motion" hidden></button>
 <nav id="panel" aria-label="층별 안내"><h2>층별 안내</h2><ol></ol><ul id="fsm" aria-hidden="true"><li>대기</li><li>문 닫힘</li><li>이동</li><li>문 열림</li></ul></nav>
@@ -1038,7 +1038,7 @@ const tieWatch=new ResizeObserver(()=>{const w=$('letter-body').clientWidth;if(w
 buildResume($('resume-src').content);buildLetter($('letter-src').content);
 
 // 소개 방 액자: images/profile.jpg가 없으면 빈 자리를 보여 줍니다
-{const m=$('me-photo'),no=()=>{const p=mk('span');p.innerHTML='<b>사진 자리</b>images/profile.jpg<br>세로 사진, 3:4';m.replaceWith(p)};m.complete&&!m.naturalWidth?no():m.onerror=no}
+{const m=$('me-photo'),no=()=>{const p=mk('span');p.className='plus';p.setAttribute('role','img');p.setAttribute('aria-label','사진이 들어갈 자리');m.replaceWith(p)};m.complete&&!m.naturalWidth?no():m.onerror=no}
 
 /* ── 상세 창 ── */
 const onSite=/github\.io$/.test(location.hostname)||location.protocol=='file:'||location.hostname=='localhost';
@@ -1063,7 +1063,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('mail').te
 /* ── B1 보스방: NoMorePotion의 AttackSelector를 그대로 옮긴 데모 ── */
 // EnemyData_Skill.json의 값: [이름, 설명, 최소 사거리, 최대 사거리, 쿨타임, 가중치]
 const FOES=[
- {name:'메두사',skills:[['Tornado','사방 회오리',2,14,15,8],['BurstRay','광선',6,12,30,2],['PetrifyingGaze','석화 광선',0,12,30,4]]},
+ {name:'메두사',skills:[['Tornado','사방 회오리',2,14,15,8],['BurstRay','광선',6,12,30,2],['PetrifyingGaze','석화',0,12,30,4]]},
  {name:'데빌 소서러',skills:[['Dash','돌진',0,6,5,5],['LavaCrash','용암 강타',0,7,10,3],['Explosion','폭발',3,12,30,1]]},
  {name:'대마왕',skills:[['Stomp','내려찍기',0,12,15,2],['Teleport','순간이동',12,25,12,4],['AirStrike','비행 돌진',10,20,20,4],['Meteor','메테오',5,20,40,4]]}];
 const KC=['#c8442b','#2f7f95','#a8660a','#7a4bb0'],REACH=25,FAST=3;
