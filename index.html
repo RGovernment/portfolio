@@ -25,6 +25,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 #shaft{position:absolute;inset:0;background:repeating-linear-gradient(#101a20 0 52vh,#f7e3bd 56vh 78vh,#101a20 82vh 100vh);background-size:100% 100vh}
 .fl{position:absolute;inset:0;visibility:hidden;background:var(--c,var(--bg));padding-right:var(--dock)}.fl.on{visibility:visible}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#flat{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#a9bec8 80%,#8ba4b0 0 84%,#ddd8c8 0)}#flat svg{position:absolute;left:36%;width:37%;top:5%;height:81%}
+@media(max-aspect-ratio:105/100){#flat{background:linear-gradient(#a9bec8 74%,#8ba4b0 0 77%,#ddd8c8 0)}#flat svg{left:5%;width:90%;top:170px;height:calc(80% - 172px)}}
 #me{position:fixed;z-index:2;left:max(4vw,16px);top:15vh;width:30vw;pointer-events:none}
 #me h1{font-size:clamp(52px,9.5vw,136px);line-height:.95;margin-bottom:16px}#me p{font-size:clamp(16px,1.5vw,20px);line-height:1.5}#me b{display:block}#me p+p{margin-top:22px;font-weight:700}
 #motion{position:fixed;z-index:3;left:max(4vw,16px);bottom:20px;font-weight:700;padding:0 14px;background:var(--ivory)}.dock #motion{display:none}
@@ -317,7 +319,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .cell .bossin{height:100%;overflow:auto;padding:58px max(2.5vw,12px) 20px;display:grid;place-items:center}
 #cab{--o:#dd6a3f;--o1:#ec855a;--o2:#b94a2c;--o3:#8f3319;--in:clamp(14px,4.6%,44px);position:relative;width:100%;max-width:900px}
 #cab::after{content:"";position:absolute;z-index:-1;left:-3%;right:-3%;bottom:-10px;height:30px;border-radius:50%;background:rgba(30,16,30,.34);filter:blur(7px)}
-#cab .shell{position:relative;filter:drop-shadow(0 20px 18px rgba(30,16,30,.3))}
+#cab .shell{position:relative;box-shadow:0 20px 24px rgba(30,16,30,.3)}
 /* 간판: 몸통보다 앞으로 나와 있어 조금 넓고, 아래에 그늘이 진다 */
 #cab .top{position:relative;z-index:2;margin:0 -10px;padding:7px 12px 8px;background:var(--o);box-shadow:inset 0 4px 0 var(--o1),inset 0 -4px 0 var(--o2);border-radius:7px 7px 0 0}
 #cab h2{font:700 clamp(20px,2vw,25px)/1.3 var(--sans);color:var(--ink);text-align:center;background:radial-gradient(ellipse at 50% 45%,#fff6dc,#ffdf9f 95%);padding:3px 12px 4px;border-radius:4px;box-shadow:0 0 0 3px #2b2324,0 0 18px rgba(255,214,140,.55)}
@@ -1327,13 +1329,15 @@ const buildFix=doc=>{const list=[];[0,1,2,3].forEach(i=>{const G=GAMES[i],root=d
 buildFix();
 
 /* ── 3D 문 ── */
-let render=()=>{};
+let render=()=>{},stepDt=0,raw=16;
+// 그래픽카드 없이 그리는 환경(하드웨어 가속 꺼짐, 원격 데스크톱)이면 가벼운 모드로 그립니다
+const LITE=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch{return false}})();
 const start=()=>{
 const T=THREE,col=h=>new T.Color(h).convertSRGBToLinear(),W=3.3,H=4.5;
-const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const R=new T.WebGLRenderer({canvas:$('gl'),antialias:!LITE,alpha:true});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=LITE?T.PCFShadowMap:T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 const C=new T.Scene(),TAN=Math.tan(17*Math.PI/180),cam=new T.PerspectiveCamera(34,1,.05,90);
-C.add(new T.HemisphereLight(0xfffaf2,0x8ba5b2,.64));const sun=new T.DirectionalLight(0xfff4e6,.66);sun.position.set(-7,11,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-7,near:1,far:40});C.add(sun);
-const mat=(c,o={})=>new T.MeshStandardMaterial({color:col(c),roughness:.85,...o}),mesh=(g,m,x=0,y=0,z=0)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);a.castShadow=a.receiveShadow=true;C.add(a);return a};
+C.add(new T.HemisphereLight(0xfffaf2,0x8ba5b2,.64));const sun=new T.DirectionalLight(0xfff4e6,.66);sun.position.set(-7,11,12);sun.castShadow=true;sun.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);sun.shadow.radius=5;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-7,near:1,far:40});C.add(sun);
+const mat=(c,{roughness=.85,...o}={})=>LITE?new T.MeshLambertMaterial({color:col(c),...o}):new T.MeshStandardMaterial({color:col(c),roughness,...o}),mesh=(g,m,x=0,y=0,z=0)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);a.castShadow=a.receiveShadow=true;C.add(a);return a};
 const hole=(w,h,ow,oh,d,b=0)=>{const s=new T.Shape();s.moveTo(-ow,-H/2);s.lineTo(ow,-H/2);s.lineTo(ow,oh);s.lineTo(-ow,oh);s.closePath();const p=new T.Path();p.moveTo(-w/2,-H/2+.001);p.lineTo(-w/2,h/2);p.lineTo(w/2,h/2);p.lineTo(w/2,-H/2+.001);p.closePath();s.holes.push(p);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:3})};
 mesh(hole(W+.5,H+.5,40,26,.5),mat('#a3bac5'),0,0,-.5);                      // 벽
 mesh(hole(W,H,W/2+.3,H/2+.3,.62,.03),mat('#2b3e49',{roughness:.6}),0,0,-.5);  // 문틀
@@ -1356,9 +1360,11 @@ R.localClippingEnabled=true;const nsh=new T.Group;nsh.position.set(.045,DY-.025,
 // 문틈으로 바닥에 떨어지는 빛
 const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute([-.5,0,0,.5,0,0,1.1,0,3.4,-1.1,0,3.4],3));lg.setAttribute('color',new T.Float32BufferAttribute([1,1,1,1,1,1,0,0,0,0,0,0],3));lg.setIndex([0,3,2,0,2,1]);
 const glow=new T.Mesh(lg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}));glow.position.set(0,-H/2+.01,.14);C.add(glow);
-paintDoor();paintDial();document.fonts.load('40px "Gasoek One"','B12345').then(()=>{paintDoor();paintDial()},()=>{});document.fonts.ready.then(()=>{paintDoor();paintDial()});
-let vw,vh,wide,zh,zm;
-const size=()=>{vw=innerWidth;vh=innerHeight;wide=vw/vh>1.05;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix();
+paintDoor();paintDial();document.fonts.load('40px "Gasoek One"','B12345').then(()=>{paintDoor();paintDial();drawn=''},()=>{});document.fonts.ready.then(()=>{paintDoor();paintDial();drawn=''});
+let vw,vh,wide,zh,zm,ratio=0,top=LITE?1.5:2,slow=0;var drawn='',lit='',still=0;
+// 바뀐 것이 있을 때만 다시 그립니다. 가벼운 모드는 움직일 때 성기게, 멈추면 한 번 또렷하게
+const setRatio=v=>{if(v==ratio)return;ratio=v;R.setPixelRatio(v);R.setSize(vw,vh,false)};
+const size=()=>{vw=innerWidth;vh=innerHeight;wide=vw/vh>1.05;ratio=0;drawn='';setRatio(Math.min(devicePixelRatio,top));cam.aspect=vw/vh;cam.updateProjectionMatrix();
   const fit=(w,h)=>Math.max(h/(2*TAN),w/(2*TAN*cam.aspect))+.2;zh=wide?fit(vw<1150?12.6:9.6,7.9):fit(4.6,6.6*vh/(vh-289));zm=wide?fit(7,7.0):fit(4.3,6.6*vh/(vh-209))};
 size();addEventListener('resize',size);
 let shown=-1,shake=0;
@@ -1370,15 +1376,26 @@ render=(t)=>{
   needle.rotation.z=nsh.rotation.z=ang(pos);shake+=((on&&!calm?1:0)-shake)*.12;
   cam.position.set(0,mix(mix(wide?.62:.8,wide?.62:.8,h),0,z)+Math.sin(t*41)*.006*shake,mix(mix(zm,zh,h),.02,z));
   const sx=(wide?mix(-44,vw*(vw<1150?-.005:.045),h):0)*(1-z),sy=(wide?0:mix(-18,16,h)*(1-z));cam.setViewOffset(vw,vh,-sx,-sy,vw,vh);
-  $('gl').style.visibility=zoom==1?'hidden':'visible';$('gl').style.opacity=calm?1-ease(zoom):1;if(zoom<1)R.render(C,cam)};
+  $('gl').style.visibility=zoom==1?'hidden':'visible';$('gl').style.opacity=calm?1-ease(zoom):1;if(zoom==1){drawn='';return}
+  const key=[cam.position.x,cam.position.y,cam.position.z,sx,sy,o,on?t:0,needle.rotation.z,f].map(v=>v.toFixed(4)).join(),lk=o.toFixed(3)+needle.rotation.z.toFixed(2);
+  if(key==drawn){still++;if(LITE&&still==8){setRatio(top);R.render(C,cam)}return}
+  drawn=key;still=0;if(lk!=lit){lit=lk;R.shadowMap.needsUpdate=true}if(LITE)setRatio(.7);
+  // 그래픽카드가 있어도 느리면 해상도를 조금씩 낮춥니다
+  else{slow=raw>34&&raw<900?slow+1:Math.max(0,slow-1);if(slow>(raw>90?8:24)&&top>.6){slow=0;top=Math.max(.6,Math.min(devicePixelRatio,top)*.75);setRatio(top)}}
+  R.render(C,cam)};
 };
-try{start()}catch(e){console.error(e);$('gl').remove()}
-let stepDt=0;const show=t=>{const f=sec[Math.round(pos)];f.style.transform=zoom<1&&!calm?`scale(${mix(.78,1,ease(zoom))})`:'';
+// 3D를 쓸 수 없는 컴퓨터: 같은 모습을 평면 그림으로 보여 줍니다
+const flatDoor=()=>{const d=mk('div');d.id='flat';d.innerHTML=`<svg viewBox="0 0 400 640" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M85 118a115 115 0 0 1 230 0z" fill="#2b3e49"/><path d="M95 112a105 105 0 0 1 210 0z" fill="#f4f1e8"/><g font-family="Gasoek One,sans-serif" font-size="22" fill="#16242c" text-anchor="middle">${FLOORS.map((f,i)=>{const a=Math.PI*(1-(i+.6)/(TOP+1.2));return`<text x="${200+Math.cos(a)*78}" y="${112-Math.sin(a)*78+8}">${f.n}</text>`}).join('')}</g><g class="nd"><path d="M192 -5.5l66 5.5-66 5.5z" fill="#d9531f"/><circle cx="200" r="10" fill="#2b3e49"/></g><path d="M10 134h380v506h-380z" fill="#2b3e49"/><path d="M44 168h312v472h-312z" fill="#16242c"/><clipPath id="fc"><path d="M44 168h312v472h-312z"/></clipPath><g clip-path="url(#fc)">${[-1,1].map(s=>`<g class="lf"><clipPath id="f${s+1}"><path d="M${s<0?44:201} 168h155v472h-155z"/></clipPath><g clip-path="url(#f${s+1})"><path d="M44 168h312v472h-312z" fill="#e6e5db"/><text x="200" y="520" font-family="Gasoek One,sans-serif" font-size="300" fill="#16242c" text-anchor="middle"></text></g></g>`).join('')}</g></svg>`;
+  $('gl').replaceWith(d);const lf=d.querySelectorAll('.lf'),tx=d.querySelectorAll('.lf text'),nd=d.querySelector('.nd');let f0=-1;
+  render=()=>{const o=ease(door),f=clamp(Math.round(pos),0,TOP);if(f!=f0){f0=f;tx.forEach(t=>{t.textContent=FLOORS[f].n;t.setAttribute('font-size',FLOORS[f].n.length>1?190:300);t.setAttribute('y',FLOORS[f].n.length>1?475:515)})}
+    lf.forEach((g,i)=>g.setAttribute('transform',`translate(${(i?1:-1)*(1.5+o*157)} 0)`));nd.setAttribute('transform',`translate(0 112) rotate(${-180*(1-(pos+.6)/(TOP+1.2))} 200 0)`);d.style.visibility=zoom==1?'hidden':'visible';d.style.opacity=1-ease(zoom)}};
+try{start()}catch(e){console.warn('3D를 쓸 수 없어 평면으로 보여 줍니다',e.message);flatDoor()}
+const show=t=>{const f=sec[Math.round(pos)];f.style.transform=zoom<1&&!calm?`scale(${mix(.78,1,ease(zoom))})`:'';
   $('shaft').style.backgroundPositionY=pos*100+'vh';$('me').style.opacity=clamp(hall*2-1);$('me').style.visibility=hall>.5?'visible':'hidden';
   document.body.classList.toggle('dock',state!=S.IDLE);stride(stepDt);depth();boss(stepDt);potionWatch();roomUI();if(state==S.OPEN&&!resizing)rm=roomAt(Math.round(pos));render(t)};
 motion();$('motion').onclick=()=>{calm=!calm;try{localStorage.setItem('lift-motion',calm?'off':'on')}catch{}motion();potionSay(calm?'calm':'full')};
 paint();let last=performance.now();
-const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.1,(n-last)/1000);last=n;if($('detail').open)return;tick(dt);stepDt=dt;show(n/1000)};
+const loop=n=>{requestAnimationFrame(loop);raw=n-last;const dt=Math.min(.1,raw/1000);last=n;if($('detail').open)return;tick(dt);stepDt=dt;show(n/1000)};
 if(window.__test&&self==top)window.__step=s=>{for(let i=0;i<s*60;i++)tick(1/60);stepDt=s;show(2);return[state,pos,door,zoom]};else requestAnimationFrame(loop);
 }</script>
 </body></html>
