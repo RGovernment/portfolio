@@ -34,6 +34,11 @@ header a{display:grid;place-items:center;min-height:44px;padding:0 12px;text-dec
 body.tag #hits span{color:transparent;text-decoration:none!important}#hits i{font-style:normal;padding:0 5px}
 #hits button:hover span{text-decoration:underline;text-underline-offset:4px}
 #hits button[aria-pressed=true]{opacity:.45;cursor:default}
+body.flat{background:linear-gradient(var(--bg) 66%,#b9c0b6 0 68%,#e6ebe0 0)}.flat #hits button{position:static;transform:none;width:auto;height:auto;justify-content:flex-start;touch-action:auto;cursor:pointer;--lb:auto}.flat #hits span{background:#fffdf4;padding:3px 6px;width:100%;height:auto;min-height:28px;align-items:center}
+.flat .fs{position:fixed;right:3vw;top:84px;width:27vw;display:grid;grid-template-columns:1fr 1fr;gap:16px;z-index:2}.flat .fs img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border:5px solid #f4f1e8;border-bottom:0}
+.flat .fi{position:fixed;left:2.5vw;right:2.5vw;bottom:20px;display:grid;grid-template-columns:repeat(8,1fr);gap:10px;padding:16px 14px 12px;background:#86603f;z-index:2}.flat .fi button::before{content:"";width:46px;height:58px;margin-bottom:8px;border-radius:6px 6px 14px 14px;background:linear-gradient(#c9a67c 0 10px,rgba(255,255,255,.5) 10px 22px,var(--k) 22px);transition:opacity .3s}
+.flat .fp{position:fixed;left:39%;width:27vw;bottom:158px;z-index:1}#soup{transition:fill .4s}
+@media(max-aspect-ratio:105/100){.flat .fs{left:12px;right:12px;width:auto;top:172px;grid-template-columns:repeat(4,1fr);gap:7px}.flat .fi{left:0;right:0;bottom:0;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 8px}.flat .fi button::before{width:32px;height:38px;margin-bottom:4px}.flat .fp{left:22%;width:56%;bottom:222px}}
 body.floor header>*{display:none}body:not(.floor) .fb{display:none}body.floor #me{top:72px}body.floor #me h1{font-size:clamp(34px,4.6vw,68px);margin-bottom:12px}
 #flood{position:fixed;inset:0;z-index:5;pointer-events:none;visibility:hidden;transform:translateY(112%)}
 #flood.on{visibility:visible;transform:none;transition:transform .7s cubic-bezier(.6,0,.3,1)}
@@ -677,12 +682,14 @@ $('close').onclick=()=>$('detail').close();$('detail').onclose=()=>$('case').rep
 $('prev').onclick=()=>fill(cur-1);$('next').onclick=()=>fill(cur+1);
 
 /* ── 3D 공방 ── */
+// 그래픽카드 없이 그리는 환경(하드웨어 가속 꺼짐, 원격 데스크톱)이면 가벼운 모드로 그립니다
+const LITE=(()=>{try{const g=document.createElement('canvas').getContext('webgl'),e=g.getExtension('WEBGL_debug_renderer_info'),n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER));g.getExtension('WEBGL_lose_context')?.loseContext();return/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)}catch{return false}})();
 const start=()=>{
 const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z),col=h=>new T.Color(h).convertSRGBToLinear();
-const R=new T.WebGLRenderer({canvas:$('gl'),antialias:true,alpha:true});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const R=new T.WebGLRenderer({canvas:$('gl'),antialias:!LITE,alpha:true,preserveDrawingBuffer:LITE});R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=LITE?T.PCFShadowMap:T.PCFSoftShadowMap;R.shadowMap.autoUpdate=!LITE;R.shadowMap.needsUpdate=true;
 const S=new T.Scene(),FOV=28,TAN=Math.tan(FOV/2*Math.PI/180),PITCH=.33,cam=new T.PerspectiveCamera(FOV,1,.1,90);cam.position.set(0,18*Math.sin(PITCH),18*Math.cos(PITCH));cam.lookAt(0,0,0);
 S.add(new T.HemisphereLight(0xfffaf2,0x8ba5b2,.62));
-const sun=new T.DirectionalLight(0xfff4e6,.72);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.radius=5;sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-12,near:1,far:50});S.add(sun);
+const sun=new T.DirectionalLight(0xfff4e6,.72);sun.position.set(-8,16,9);sun.castShadow=true;sun.shadow.mapSize.set(LITE?1024:2048,LITE?1024:2048);sun.shadow.radius=5;sun.shadow.bias=-.0005;sun.shadow.normalBias=.03;Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-12,near:1,far:50});S.add(sun);
 // 방: 다른 방처럼 단색 벽, 걸레받이, 타일 바닥. 그림자만 위에 얹습니다
 const ROOM='#d3dad0',flatM=c=>new T.MeshBasicMaterial({color:c}),blend=(h,k)=>new T.Color(ROOM).lerp(new T.Color(h),k).convertSRGBToLinear();
 const plane=(m,w,h)=>{const x=new T.Mesh(new T.PlaneGeometry(w,h),m);S.add(x);return x},shade=o=>{const m=new T.ShadowMaterial({color:0x1f2a30,opacity:o});m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-2;return m};
@@ -690,7 +697,7 @@ const tileC=document.createElement('canvas');tileC.width=tileC.height=256;{const
 const tileT=new T.CanvasTexture(tileC);tileT.encoding=T.sRGBEncoding;tileT.wrapS=tileT.wrapT=T.RepeatWrapping;tileT.repeat.set(40,40);tileT.anisotropy=16;
 const ground_=[plane(new T.MeshBasicMaterial({map:tileT}),64,64),plane(shade(.24),64,64)];ground_.forEach(f=>{f.rotation.x=-Math.PI/2});ground_[1].receiveShadow=true;
 const wall=[plane(flatM(col(ROOM)),64,40),plane(shade(.2),64,40)];wall[1].receiveShadow=true;const skirt=new T.Mesh(new T.BoxGeometry(64,.17,.06),flatM(blend(INK,.24)));S.add(skirt);
-const mat=(c,o={})=>new T.MeshStandardMaterial({color:col(c),roughness:.85,...o});
+const mat=(c,{roughness=.85,...o}={})=>LITE?new T.MeshLambertMaterial({color:col(c),...o}):new T.MeshStandardMaterial({color:col(c),roughness,...o});
 const mesh=(g,m,p,cast=true)=>{const x=new T.Mesh(g,m);x.castShadow=cast;x.receiveShadow=true;p.add(x);return x};
 const lathe=(a,n=56)=>new T.LatheGeometry(a.map(p=>new T.Vector2(p[0],p[1])),n);
 const glass=()=>new T.MeshStandardMaterial({color:0xffffff,roughness:.12,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide});
@@ -754,7 +761,8 @@ const depth=p=>p.clone().applyMatrix4(cam.matrixWorldInverse).z*-1,per=p=>2*dept
 const air=(x,y,d)=>{const r=rayAt(x,y),f=cam.getWorldDirection(V(0,0,0));return r.origin.clone().addScaledVector(r.direction,d/r.direction.dot(f))};
 const box=(e,x,y,w,h,lb)=>{e.style.cssText=`width:${w}px;height:${h+lb}px;--lb:${lb}px;transform:translate(${x-w/2}px,${y-h}px)`};
 const BENCH=[.44,.42,.25],SEAM=[.83,.91];   // 재료 받침 높이, 벽과 바닥이 만나는 화면 높이(다른 방의 --g와 같게)
-const place=()=>{vw=innerWidth;vh=innerHeight;wide=vw/vh>1.05;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix();cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+let ratio=0,top=2,slow=0,drawn='',still=0;const setRatio=v=>{if(v==ratio)return;ratio=v;R.setPixelRatio(v);R.setSize(vw,vh,false)};
+const place=()=>{vw=innerWidth;vh=innerHeight;wide=vw/vh>1.05;ratio=0;drawn='';setRatio(LITE?1.5:Math.min(devicePixelRatio,top));cam.aspect=vw/vh;cam.updateProjectionMatrix();cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
   // 재료
   const n=ingredients.length,cols=wide?n:n/2,w=vw*(wide?.92:.95)/cols,h=wide?Math.min(vh*.15,w*.95):Math.min(vh*.085,w*.8),lb=wide?30:38;
   bottles.forEach((b,i)=>{const c=i%cols,r=i/cols|0,x=vw/2+(c-(cols-1)/2)*w,y=wide?vh*.87:vh*(.775+r*.145);b.home=ground(x,y,BENCH[wide?2:r]);b.s=h*per(b.home)*1.02;box(gBtn[i],x,y+(wide?27:13),w*.96,h*1.12,lb)});
@@ -791,7 +799,7 @@ gBtn.forEach((e,i)=>{let moved=false;
   e.onpointercancel=()=>drag=null;
   e.onclick=()=>{if(moved){moved=false;return}add(i)}});
 
-let warm=0;const Z3=V(0,0,1);let last=performance.now();
+let raw=16,heavy=0;let warm=0;const Z3=V(0,0,1);let last=performance.now();
 const draw=(t,dt)=>{
   const k=1-Math.exp(-dt*9);
   bottles.forEach((b,i)=>{if(b.fillTo){b.fill=Math.min(1,b.fill+dt*1.6);if(b.fill==1)b.fillTo=0}
@@ -816,12 +824,22 @@ const draw=(t,dt)=>{
   fog.forEach((f,i)=>{f.t+=dt*(.16+heat*.22);if(f.t>1){f.t-=1;f.x=(Math.random()-.5)*.9;f.z=(Math.random()-.5)*.6}f.m.position.set(f.x+Math.sin(t+i)*.1*f.t,.95+f.t*(1+heat*.5),f.z);f.m.scale.setScalar(.1+f.t*.26);f.m.material.opacity=Math.sin(f.t*Math.PI)*clamp(heat*.42);f.m.material.color.copy(fogC)});
   drops.forEach(d=>{if(!d.l)return;d.v.y-=dt*6;d.m.position.addScaledVector(d.v,dt);if(d.m.position.y<.8&&d.v.y<0){d.l=0;d.m.visible=false}});
   // 완성된 병이 솥에서 올라옴
-  hero.forEach((h,i)=>{const on=show_&&show_.i==i;h.o.visible=!!on;if(!on)return;show_.t=clamp(show_.t+(show_.out?-dt*2.4:dt/1.0));const x=show_.t,e=1-Math.pow(1-x,3),r=rim();h.o.position.lerpVectors(r,K.top,e);h.o.position.y+=(calm?0:Math.sin(t*1.6)*.05)-K.hs*.5*e;h.o.scale.setScalar(K.hs*mix(.15,.95,e));h.o.rotation.set(-PITCH*.5*e,(1-e)*-5+(calm?0:Math.sin(t*.8)*.16),0);if(show_.out&&x==0)show_=null});
+  hero.forEach((h,i)=>{const on=show_&&show_.i==i;h.o.visible=!!on;if(!on)return;show_.t=clamp(show_.t+(show_.out?-dt*2.4:dt/1.0));const x=show_.t,e=1-Math.pow(1-x,3),r=rim();h.o.position.lerpVectors(r,K.top,e);h.o.position.y+=(calm||LITE?0:Math.sin(t*1.6)*.05)-K.hs*.5*e;h.o.scale.setScalar(K.hs*mix(.15,.95,e));h.o.rotation.set(-PITCH*.5*e,(1-e)*-5+(calm||LITE?0:Math.sin(t*.8)*.16),0);if(show_.out&&x==0)show_=null});
   shelf.forEach((b,i)=>{const on=made.has(i);b.f=(b.f||0)+((on?1:.0)-(b.f||0))*k;b.l.scale.y=Math.max(.02,mix(.3,1,b.f));b.o.scale.setScalar(b.s*(pBtn[i].matches(':hover')?1.05:1))});
-  R.render(S,cam)};
-const loop=n=>{requestAnimationFrame(loop);if($('detail').open||(paused&&warm>4)){last=n;return}warm++;const dt=Math.min(.05,(n-last)/1000);last=n;draw(n/1000,dt)};
+  if(!LITE){slow=raw>34&&raw<900?slow+1:Math.max(0,slow-1);if(slow>(raw>90?8:24)&&top>.6){slow=0;R.shadowMap.type=T.PCFShadowMap;top=Math.max(.6,Math.min(devicePixelRatio,top)*.75);setRatio(top)}return R.render(S,cam)}
+  // 가벼운 모드: 병이 움직일 때만 전체를 성기게 그리고, 멈추면 한 번 또렷하게 그린 뒤 솥 둘레만 다시 그립니다
+  const key=bottles.map(b=>b.o.position.x.toFixed(2)+b.o.position.y.toFixed(2)+b.o.rotation.z.toFixed(2)+b.fill.toFixed(2)).join()+(show_?show_.i+show_.t.toFixed(3):'')+shelf.map(b=>b.f.toFixed(2)+b.o.scale.x.toFixed(2)).join()+picked.join()+(pour?t:'')+drops.some(d=>d.l)*t;
+  if(key!=drawn){drawn=key;still=0;setRatio(Math.min(.6,Math.sqrt(380000/(vw*vh))));R.setScissorTest(false);R.shadowMap.needsUpdate=true;return R.render(S,cam)}
+  if(++still<6)return;if(still==6){setRatio(Math.min(1.5,Math.max(1,Math.sqrt(2200000/(vw*vh)))));R.shadowMap.needsUpdate=true;return R.render(S,cam)}
+  if(raw>42)heavy++;if(heavy>10||still%5)return;const x=potPx[0]-potR*1.05,y=potPx[1]-potR*2.7;R.setScissorTest(true);R.setScissor(x,vh-(potPx[1]-potR*.35),potR*2.1,potR*2.35);R.render(S,cam);R.setScissorTest(false)};
+const loop=n=>{requestAnimationFrame(loop);if($('detail').open||(paused&&warm>4)){last=n;return}warm++;raw=n-last;const dt=Math.min(.05,raw/1000);last=n;draw(n/1000,dt)};
 if(window.__test){let c=3;window.__step=s=>{for(let i=0;i<s*30;i++){c+=1/30;const r=R.render;if(i<s*30-1)R.render=()=>{};draw(c,1/30);R.render=r}}}else requestAnimationFrame(loop);
 };
-try{start()}catch(e){console.error(e);$('gl').remove()}
+// 3D를 쓸 수 없는 컴퓨터: 누르기만으로 똑같이 조합할 수 있는 평면 화면
+const flat=()=>{$('gl').remove();document.body.classList.add('flat');const a=document.createElement('div'),b=document.createElement('div');a.className='fs';b.className='fi';a.append(...pBtn);b.append(...gBtn);$('hits').append(a,b);
+  gBtn.forEach((e,i)=>{e.style.setProperty('--k',ingredients[i].color);e.onclick=()=>add(i)});pBtn.forEach((e,i)=>{const m=new Image;m.alt='';m.src=IMG[i];m.onerror=()=>m.remove();e.prepend(m)});
+  $('hits').insertAdjacentHTML('beforeend','<svg class="fp" viewBox="0 0 300 200" aria-hidden="true"><g fill="none" stroke="#2b3e49" stroke-width="12"><circle cx="30" cy="92" r="22"/><circle cx="270" cy="92" r="22"/></g><path d="M30 46c-14 80 30 146 120 146s134-66 120-146z" fill="#2b3e49"/><ellipse cx="150" cy="46" rx="126" ry="34" fill="#3d5460"/><ellipse id="soup" cx="150" cy="49" rx="104" ry="24" fill="#c3dfe8"/></svg>');
+  const c=v=>$('soup').style.fill=v;FX.pour=(i,f)=>{c(ingredients[i].color);setTimeout(f,420)};FX.brew=i=>c(projects[i].color);FX.fizz=()=>c('#5f6f78');FX.reset=()=>c('')};
+try{start()}catch(e){console.warn('3D를 쓸 수 없어 평면으로 보여 줍니다',e.message);flat()}
 }</script>
 </body></html>
